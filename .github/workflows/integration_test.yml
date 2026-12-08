@@ -35,7 +35,7 @@ jobs:
           version: latest
 
       - name: Start Supabase
-        run: supabase start -x studio,imgproxy,logflare,vector,realtime,edge-runtime,supavisor,inbucket
+        run: supabase start -x studio,imgproxy,logflare,vector,realtime,edge-runtime,supavisor,mailpit
 
       - name: Run Integration Tests with Coverage
         run: pnpm test:integration:coverage

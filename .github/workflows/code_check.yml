@@ -43,7 +43,7 @@ jobs:
           version: latest
 
       - name: Start Supabase
-        run: supabase start -x studio,imgproxy,logflare,vector,realtime,edge-runtime,supavisor,inbucket
+        run: supabase start -x studio,imgproxy,logflare,vector,realtime,edge-runtime,supavisor,mailpit
 
       # キーは Supabase CLI がローカル用に配布している公開デモキー（秘密情報ではない）
       - name: Run build

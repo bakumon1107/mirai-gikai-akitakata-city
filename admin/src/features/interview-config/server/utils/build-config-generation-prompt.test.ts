@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { siteConfig } from "@/config/site.config";
 import { buildConfigGenerationPrompt } from "./build-config-generation-prompt";
 
+/** 住民の呼称は地域ごとに異なるため、設定値から組み立てて検証する */
+const baseRoleText = `${siteConfig.residentTerm}インタビューの設計を支援する専門家です`;
+
 const baseParams = {
-  billName: "テスト法案",
+  billName: "テスト議案",
   billTitle: "テストタイトル",
   billSummary: "テスト要約",
   billContent: "テスト内容の詳細",
@@ -13,13 +17,13 @@ describe("buildConfigGenerationPrompt", () => {
   describe("共通部分", () => {
     it("ベースロール（専門家の役割）を含む", () => {
       const result = buildConfigGenerationPrompt(baseParams);
-      expect(result).toContain("市民インタビューの設計を支援する専門家です");
+      expect(result).toContain(baseRoleText);
     });
 
-    it("法案情報セクションを含む", () => {
+    it("議案情報セクションを含む", () => {
       const result = buildConfigGenerationPrompt(baseParams);
-      expect(result).toContain("## 法案情報");
-      expect(result).toContain("法案名: テスト法案");
+      expect(result).toContain("## 議案情報");
+      expect(result).toContain("議案名: テスト議案");
       expect(result).toContain("タイトル: テストタイトル");
       expect(result).toContain("要約: テスト要約");
       expect(result).toContain("テスト内容の詳細");
@@ -121,7 +125,7 @@ describe("buildConfigGenerationPrompt", () => {
         ...baseParams,
         stage: "theme_confirmed" as "theme_proposal",
       });
-      expect(result).toContain("市民インタビューの設計を支援する専門家です");
+      expect(result).toContain(baseRoleText);
       expect(result).not.toContain("テーマ提案のガイドライン");
       expect(result).not.toContain("質問提案のガイドライン");
     });

@@ -8,8 +8,8 @@ import { buildTopChatSystemPrompt } from "./top-chat-system";
  * 本家（政党）の紹介・政策方針に由来し、非公式運営のサイトでは
  * AIアシスタントに与えてはいけない文言
  *
- * 「チームみらい」単体は禁止しない。ベースとなった OSS の開発元として
- * SITE_OVERVIEW の帰属表記に意図的に残しているため。
+ * 政党の紹介は showTeamMiraiSection=false（非公式運営）のとき
+ * buildPartySections が空文字列を返すことで除外される。
  */
 const PARTY_PROMOTION_TEXTS = [
   "チームみらいの概要",
@@ -36,9 +36,10 @@ describe("チャット用システムプロンプト", () => {
   it.each(
     prompts
   )("%s は自サイト名で名乗り、対象議会を含む", (_name, prompt) => {
-    expect(prompt).toContain(`あなたは「${siteConfig.siteName}」上で動作する`);
+    expect(prompt).toContain(
+      `あなたは「${siteConfig.siteName}」プラットフォーム上で動作する`
+    );
     expect(prompt).toContain(siteConfig.councilName);
-    expect(prompt).toContain("非公式サービス");
   });
 
   it.each(
@@ -54,7 +55,7 @@ describe("チャット用システムプロンプト", () => {
   )("%s は政党・会派・議員への支持を促さないルールを含む", (_name, prompt) => {
     expect(prompt).toContain("政治的に中立な立場を保つ");
     expect(prompt).toContain(
-      "特定の政党・会派・議員への支持や投票を促す発言はしない"
+      "特定の政党・会派・候補者を推奨したり、投票を呼びかけたりしない"
     );
   });
 });

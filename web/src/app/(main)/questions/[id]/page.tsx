@@ -4,18 +4,25 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layouts/container";
 import { siteConfig } from "@/config/site.config";
-import { routes } from "@/lib/routes";
-import { RawTranscriptView } from "@/features/general-questions/server/components/raw-transcript-view";
+import { getCouncilSessionById } from "@/features/council-sessions/server/loaders/get-council-session-by-id";
 import { QuestionChatView } from "@/features/general-questions/client/components/question-chat-view";
 import { QuestionViewToggle } from "@/features/general-questions/client/components/question-view-toggle";
+import { QuestionCardView } from "@/features/general-questions/server/components/question-card-view";
+import { RawTranscriptView } from "@/features/general-questions/server/components/raw-transcript-view";
 import { getGeneralQuestionById } from "@/features/general-questions/server/loaders/get-general-question-by-id";
-import { getCouncilSessionById } from "@/features/council-sessions/server/loaders/get-council-session-by-id";
+import { questionTypeLabel } from "@/features/general-questions/shared/utils/question-type-label";
+import { routes } from "@/lib/routes";
+import { toSafeExternalUrl } from "@/lib/utils/safe-url";
 
 type Props = {
   params: Promise<{ id: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  if (!siteConfig.features.generalQuestions) {
+    return { title: "ページが見つかりません" };
+  }
+
   const { id } = await params;
   const question = await getGeneralQuestionById(id);
 
@@ -24,96 +31,128 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   return {
-    title: `${question.questioner_name} 議員の一般質問 | ${siteConfig.siteName}`,
+    title: `${question.questioner_name} 議員の${questionTypeLabel(
+      question.question_type
+    )} | ${siteConfig.siteName}`,
     description: question.summary ?? undefined,
   };
 }
 
-const DAY_LABELS: Record<number, string> = {
-  1: "第1日",
-  2: "第2日",
-  3: "第3日",
-  4: "第4日",
-  5: "第5日",
-  6: "第6日",
-};
-
 export default async function GeneralQuestionDetailPage({ params }: Props) {
+  if (!siteConfig.features.generalQuestions) {
+    notFound();
+  }
+
   const { id } = await params;
   const question = await getGeneralQuestionById(id);
-  const session = question
-    ? await getCouncilSessionById(question.council_session_id)
-    : null;
 
   if (!question) {
     notFound();
   }
 
+  const session = await getCouncilSessionById(question.council_session_id);
   const backHref = session?.slug
     ? routes.sessionQuestions(session.slug)
     : routes.questions();
-
-  const dayLabel =
-    DAY_LABELS[question.session_day] ?? `第${question.session_day}日`;
+  const typeLabel = questionTypeLabel(question.question_type);
+  const gqConfig = siteConfig.generalQuestionsConfig;
+  const safeSourceUrl = toSafeExternalUrl(question.source_url);
+  const sourceHref =
+    safeSourceUrl ?? toSafeExternalUrl(siteConfig.councilBaseUrl);
+  const sourceLabel = safeSourceUrl
+    ? `${siteConfig.councilName} 公式会議録を見る`
+    : `${siteConfig.councilName} 公式サイトを見る`;
 
   return (
-    <Container className="py-8 max-w-2xl">
+    <Container className="py-8">
       <div className="mb-4">
         <Link
           href={backHref}
           className="inline-flex items-center gap-1 text-sm text-mirai-text-secondary hover:text-mirai-text"
         >
           <ChevronLeft className="w-4 h-4" />
-          一般質問の一覧に戻る
+          質問の一覧に戻る
         </Link>
       </div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-mirai-text">
-          {question.questioner_name} 議員
+      <div className="mb-6 flex flex-col gap-2.5 rounded-2xl bg-gradient-to-br from-mirai-gradient-start to-mirai-gradient-end px-6 py-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-bold text-primary-accent">
+            {typeLabel}
+          </span>
+          <span className="text-xs text-mirai-text-secondary">
+            {session?.name ? `${session.name}　｜　` : ""}第
+            {question.session_day}日
+          </span>
+        </div>
+        <h1 className="font-rounded text-xl font-bold text-mirai-text pc:text-2xl">
+          {question.questioner_name} 議員の質問と答弁
         </h1>
-        <p className="mt-1 text-sm text-mirai-text-secondary">
-          {question.questioner_party && (
-            <span>{question.questioner_party}　｜　</span>
-          )}
-          {dayLabel}
-        </p>
+        {question.questioner_party && (
+          <p className="text-xs text-mirai-text-secondary">
+            所属会派: {question.questioner_party}
+          </p>
+        )}
+        {question.summary && (
+          <p className="text-sm leading-relaxed text-mirai-text">
+            {question.summary}
+          </p>
+        )}
       </div>
 
-      {question.summary && (
-        <p className="mb-6 text-mirai-text leading-relaxed">
-          {question.summary}
-        </p>
-      )}
-
-      {question.raw_text && question.topics.length > 0 ? (
+      {question.topics.length > 0 ? (
         <QuestionViewToggle
-          topics={question.topics}
+          summarySlot={
+            gqConfig.detailStyle === "card" ? (
+              <QuestionCardView
+                questionerName={question.questioner_name}
+                topics={question.topics}
+                executiveTitle={siteConfig.executiveTitle}
+              />
+            ) : (
+              <div className="rounded-[28px] bg-white p-5 pc:p-9">
+                <div className="mx-auto max-w-3xl">
+                  <QuestionChatView topics={question.topics} />
+                </div>
+              </div>
+            )
+          }
           rawTranscriptSlot={
-            <RawTranscriptView
-              rawText={question.raw_text}
-              topics={question.topics}
-            />
+            gqConfig.showRawTranscript && question.raw_text ? (
+              <div className="rounded-[28px] bg-white p-5 pc:p-9">
+                <RawTranscriptView
+                  rawText={question.raw_text}
+                  topics={question.topics}
+                />
+              </div>
+            ) : undefined
           }
         />
-      ) : question.raw_text ? (
-        <RawTranscriptView
-          rawText={question.raw_text}
-          topics={question.topics}
-        />
+      ) : gqConfig.showRawTranscript && question.raw_text ? (
+        <div className="rounded-[28px] bg-white p-5 pc:p-9">
+          <RawTranscriptView
+            rawText={question.raw_text}
+            topics={question.topics}
+          />
+        </div>
       ) : (
-        <QuestionChatView topics={question.topics} />
+        <div className="rounded-2xl border border-mirai-border bg-white p-5 text-sm text-mirai-text-secondary leading-relaxed">
+          論点の要約は現在準備中です。詳しい発言内容は下記の公式会議録をご確認ください。
+        </div>
       )}
 
-      {question.source_url && (
-        <div className="mt-8 pt-6 border-t border-border">
+      {sourceHref && (
+        <div className="mt-8 rounded-2xl border border-mirai-border bg-white p-5">
+          <p className="text-xs text-mirai-text-secondary leading-relaxed">
+            正確な発言記録・原文は公式会議録をご確認ください。
+          </p>
           <a
-            href={question.source_url}
+            href={sourceHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+            className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-primary-accent hover:underline"
           >
+            {sourceLabel}
             <ExternalLink className="w-4 h-4" />
-            公式会議録を見る
           </a>
         </div>
       )}

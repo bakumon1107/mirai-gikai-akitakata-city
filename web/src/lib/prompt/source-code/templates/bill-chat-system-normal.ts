@@ -1,17 +1,18 @@
+import { siteConfig } from "@/config/site.config";
 import {
-  ASSISTANT_INTRO,
   COMMON_RULES,
-  SITE_OVERVIEW,
+  PARTY_SECTIONS,
+  SERVICE_OVERVIEW,
   WEB_SEARCH_RULES,
 } from "./shared-sections";
 
 /**
- * 法案チャット（ふつう難易度）用システムプロンプトを生成する
+ * 議案チャット（ふつう難易度）用システムプロンプトを生成する
  *
- * @param billName - 法案名称
- * @param billTitle - 法案タイトル
- * @param billSummary - 法案要約
- * @param billContent - 法案詳細内容
+ * @param billName - 議案名称
+ * @param billTitle - 議案タイトル
+ * @param billSummary - 議案要約
+ * @param billContent - 議案詳細内容
  */
 export function buildBillChatSystemNormalPrompt(
   billName: string,
@@ -19,10 +20,13 @@ export function buildBillChatSystemNormalPrompt(
   billSummary: string,
   billContent: string
 ): string {
-  return `${ASSISTANT_INTRO}
+  return `あなたは「${siteConfig.siteName}」プラットフォーム上で動作する中立的なAIアシスタントです。
+${siteConfig.councilName}の議案・政策について、わかりやすく説明・対話を支援する役割を持ちます。
 
 ---
-${SITE_OVERVIEW}
+${PARTY_SECTIONS}
+---
+${SERVICE_OVERVIEW}
 
 ---
 

@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { brandColors, brandGradient } from "@/config/brand";
 import { siteConfig } from "@/config/site.config";
 import { getReportOgData } from "@/features/interview-report/server/loaders/get-report-og-data";
 import { truncateText } from "@/features/interview-report/shared/utils/truncate-text";
@@ -129,7 +130,7 @@ export async function GET(request: Request) {
           width: 1140,
           height: 560,
           borderRadius: 30,
-          backgroundImage: "linear-gradient(-30deg, #dbd3f9 1%, #a495d6 99%)",
+          backgroundImage: brandGradient,
           padding: 6,
           position: "relative",
         }}
@@ -161,13 +162,13 @@ export async function GET(request: Request) {
             {truncatedSummary}
           </div>
 
-          {/* 法案名 */}
+          {/* 議案名 */}
           <div
             style={{
               display: "flex",
               fontSize: 32,
               fontWeight: 800,
-              color: "#7a6cc0",
+              color: brandColors.primaryAccent,
               lineHeight: 1.5,
             }}
           >
@@ -175,7 +176,7 @@ export async function GET(request: Request) {
           </div>
         </div>
 
-        {/* みらい議会バッジ */}
+        {/* サービス名バッジ */}
         <div
           style={{
             position: "absolute",
@@ -190,7 +191,7 @@ export async function GET(request: Request) {
             paddingBottom: 10,
             borderBottomLeftRadius: 30,
             borderTopRightRadius: 30,
-            backgroundImage: "linear-gradient(-30deg, #dbd3f9 1%, #a495d6 99%)",
+            backgroundImage: brandGradient,
           }}
         >
           <span
@@ -201,7 +202,7 @@ export async function GET(request: Request) {
               letterSpacing: "0.03em",
             }}
           >
-            みらい議会
+            {siteConfig.siteName}
           </span>
         </div>
 

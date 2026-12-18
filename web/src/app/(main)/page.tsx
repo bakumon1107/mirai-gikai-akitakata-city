@@ -1,8 +1,5 @@
 import { Container } from "@/components/layouts/container";
 import { About } from "@/components/top/about";
-import { ArchiveSection } from "@/components/top/archive-section";
-import { CommunityConsultationBanner } from "@/components/top/community-consultation-banner";
-import { GeneralQuestionsBanner } from "@/components/top/general-questions-banner";
 import { Hero } from "@/components/top/hero";
 import { TeamMirai } from "@/components/top/team-mirai";
 import { siteConfig } from "@/config/site.config";
@@ -10,131 +7,283 @@ import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/ge
 import { BillDisclaimer } from "@/features/bills/client/components/bill-detail/bill-disclaimer";
 import { BillsByTagSection } from "@/features/bills/server/components/bills-by-tag-section";
 import { FeaturedBillSection } from "@/features/bills/server/components/featured-bill-section";
+import { PreviousSessionSection } from "@/features/bills/server/components/previous-session-section";
 import { loadHomeData } from "@/features/bills/server/loaders/load-home-data";
 import type { BillWithContent } from "@/features/bills/shared/types";
+import { getCardStatusLabel } from "@/features/bills/shared/utils/bill-status";
 import { HomeChatClient } from "@/features/chat/client/components/home-chat-client";
 import { CurrentCouncilSession } from "@/features/council-sessions/client/components/current-council-session";
+import { getAllPastSessions } from "@/features/council-sessions/server/loaders/get-all-past-sessions";
 import { getCurrentCouncilSession } from "@/features/council-sessions/server/loaders/get-current-council-session";
-import { getAllConsultations } from "@/features/community-consultations/server/loaders/get-all-consultations";
-import { getLatestSessionWithQuestions } from "@/features/general-questions/server/loaders/get-latest-session-with-questions";
-import { getSessionsWithQuestions } from "@/features/general-questions/server/loaders/get-sessions-with-questions";
-import { PressConferenceNoticeBanner } from "@/features/press-conferences/client/components/press-conference-notice-banner";
 import { getPressConferences } from "@/features/press-conferences/server/loaders/get-press-conferences";
-import { getLatestPressConference } from "@/features/press-conferences/server/loaders/get-latest-press-conference";
+import { BillsSessionProgressCard } from "@/features/top-hero/server/components/bills-session-progress-card";
+import { PressConferenceCard } from "@/features/top-hero/server/components/press-conference-card";
+import { loadTopHeroData } from "@/features/top-hero/server/loaders/load-top-hero-data";
+import { ArchiveHomeView } from "@/features/top-sections/server/components/archive-home-view";
+import { CommitteeSection } from "@/features/top-sections/server/components/committee-section";
+import type { FeaturedBillHighlightItem } from "@/features/top-sections/server/components/featured-bills-highlight-section";
+import { QuestionsSection } from "@/features/top-sections/server/components/questions-section";
+import { ThemeSection } from "@/features/top-sections/server/components/theme-section";
+import { loadTopSectionsData } from "@/features/top-sections/server/loaders/load-top-sections-data";
 import { getJapanTime } from "@/lib/utils/date";
 
-export default async function Home() {
-  const { billsByTag, featuredBills, pastSessions, activeSessionSlug } =
-    await loadHomeData();
+export const dynamic = "force-dynamic";
 
-  // ゆくゆくタグ機能がマージされたらBFFに統合する
+function toFeaturedHighlightItems(
+  bills: BillWithContent[]
+): FeaturedBillHighlightItem[] {
+  return bills.map((bill) => ({
+    id: bill.id,
+    tagLabel: bill.tags?.[0]?.label ?? "",
+    title: bill.bill_content?.title ?? bill.name,
+    summary: bill.bill_content?.summary ?? "",
+    statusLabel: getCardStatusLabel(bill.status),
+  }));
+}
+
+function buildHomeChatBills(
+  billsByTag: Array<{ bills: BillWithContent[] }>,
+  featuredBills: BillWithContent[]
+) {
+  const featuredIds = new Set(featuredBills.map((b) => b.id));
+  const seen = new Set<string>();
+  const merged: BillWithContent[] = [];
+
+  for (const bill of [
+    ...billsByTag.flatMap((x) => x.bills),
+    ...featuredBills,
+  ]) {
+    if (seen.has(bill.id)) continue;
+    seen.add(bill.id);
+    merged.push(bill);
+  }
+
+  return merged.map((bill) => ({
+    name: `${bill.bill_content?.title}（${bill.name}）`,
+    summary: bill.bill_content?.summary,
+    tags: bill.tags?.map((tag) => tag.label) || [],
+    isFeatured: featuredIds.has(bill.id),
+  }));
+}
+
+async function ArchiveHome() {
+  const needsHomeData =
+    siteConfig.features.bills &&
+    (siteConfig.features.aiChat || siteConfig.features.featuredBills);
+
   const [
-    currentSession,
-    currentDifficulty,
-    latestQuestionsSlug,
-    latestPressConference,
+    heroData,
+    sectionsData,
+    pastSessions,
     pressConferences,
-    questionSessions,
-    consultations,
+    difficulty,
+    homeData,
   ] = await Promise.all([
-    getCurrentCouncilSession(getJapanTime()),
-    getDifficultyLevel(),
-    getLatestSessionWithQuestions(),
-    getLatestPressConference(),
-    getPressConferences(),
-    getSessionsWithQuestions(),
-    getAllConsultations(),
+    loadTopHeroData(),
+    loadTopSectionsData(),
+    getAllPastSessions(),
+    siteConfig.features.pressConferences
+      ? getPressConferences()
+      : Promise.resolve([]),
+    siteConfig.features.aiChat
+      ? getDifficultyLevel()
+      : Promise.resolve("normal" as const),
+    needsHomeData ? loadHomeData() : Promise.resolve(null),
   ]);
 
-  const featuredBillIds = new Set(featuredBills.map((b) => b.id));
+  const chatBills = homeData
+    ? buildHomeChatBills(homeData.billsByTag, homeData.featuredBills)
+    : [];
+  const featuredBillHighlights = homeData
+    ? toFeaturedHighlightItems(homeData.featuredBills)
+    : [];
 
-  const toBillChatContext = (bill: BillWithContent) => {
-    return {
-      name: `${bill.bill_content?.title}（${bill.name}）`,
-      summary: bill.bill_content?.summary,
-      tags: bill.tags?.map((tag) => tag.label) || [],
-      isFeatured: featuredBills.some((b) => b.id === bill.id),
-    };
-  };
+  return (
+    <>
+      <ArchiveHomeView
+        currentSession={heroData.currentSession}
+        nextSession={heroData.nextSession}
+        latestConference={heroData.latestConference}
+        recentConferences={heroData.recentConferences}
+        inSessionCounts={heroData.inSessionCounts}
+        today={heroData.today}
+        sessionSlots={sectionsData.sessionSlots}
+        committeeMeetings={sectionsData.committeeMeetings}
+        questions={sectionsData.questions}
+        questionSessionName={sectionsData.questionSessionName}
+        billSummary={sectionsData.billSummary}
+        billsSessionSlug={sectionsData.billsSessionSlug}
+        isBillSessionInSession={sectionsData.isBillSessionInSession}
+        featuredBills={featuredBillHighlights}
+        pastSessions={pastSessions}
+        pressConferences={pressConferences}
+      />
+
+      <Container>
+        <About />
+        <TeamMirai />
+        <BillDisclaimer />
+      </Container>
+
+      {siteConfig.features.aiChat && (
+        <HomeChatClient currentDifficulty={difficulty} bills={chatBills} />
+      )}
+    </>
+  );
+}
+
+async function BillsHome() {
+  const needsSectionsData =
+    siteConfig.features.committeeMinutes ||
+    siteConfig.features.generalQuestions;
+  const needsHeroData =
+    siteConfig.billsSessionStyle === "card" ||
+    siteConfig.features.pressConferences;
+
+  const [
+    homeData,
+    heroData,
+    fallbackCurrentSession,
+    sectionsData,
+    currentDifficulty,
+  ] = await Promise.all([
+    siteConfig.features.bills ? loadHomeData() : Promise.resolve(null),
+    needsHeroData ? loadTopHeroData() : Promise.resolve(null),
+    needsHeroData
+      ? Promise.resolve(null)
+      : getCurrentCouncilSession(getJapanTime()),
+    needsSectionsData ? loadTopSectionsData() : Promise.resolve(null),
+    siteConfig.features.aiChat
+      ? getDifficultyLevel()
+      : Promise.resolve("normal" as const),
+  ]);
+
+  const currentSession = heroData?.currentSession ?? fallbackCurrentSession;
+  const billsByTag = homeData?.billsByTag ?? [];
+  const featuredBills = homeData?.featuredBills ?? [];
+  const previousSessionData = homeData?.previousSessionData ?? null;
+  const activeSessionSlug = homeData?.activeSessionSlug ?? null;
+
+  const featuredBillIds = siteConfig.features.featuredBills
+    ? new Set(featuredBills.map((b) => b.id))
+    : new Set<string>();
+  const chatBills = buildHomeChatBills(billsByTag, featuredBills);
+
+  const showPressCard =
+    siteConfig.features.pressConferences &&
+    (heroData?.latestConference ?? null) !== null;
+  const showCommitteeSection =
+    siteConfig.features.committeeMinutes &&
+    (sectionsData?.committeeMeetings.length ?? 0) > 0;
+  const showQuestionsSection =
+    siteConfig.features.generalQuestions &&
+    (sectionsData?.questions.length ?? 0) > 0;
+  const hasArchiveBand =
+    showPressCard || showCommitteeSection || showQuestionsSection;
 
   return (
     <>
       <Hero />
 
-      {/* 本日の定例会セクション */}
-      <CurrentCouncilSession session={currentSession} />
-
-      {/* 市長記者会見バナー */}
-      {latestPressConference && (
-        <Container className="pt-6">
-          <PressConferenceNoticeBanner
-            pressConference={latestPressConference}
-          />
-        </Container>
+      {siteConfig.billsSessionStyle === "card" && heroData ? (
+        <BillsSessionProgressCard
+          currentSession={heroData.currentSession}
+          nextSession={heroData.nextSession}
+          today={heroData.today}
+          counts={heroData.inSessionCounts}
+          showBills={siteConfig.features.bills}
+          showGeneralQuestions={siteConfig.features.generalQuestions}
+        />
+      ) : (
+        <CurrentCouncilSession session={currentSession} />
       )}
 
-      {/* 一般質問バナー */}
-      {latestQuestionsSlug && (
-        <Container className="pt-4">
-          <GeneralQuestionsBanner sessionSlug={latestQuestionsSlug} />
-        </Container>
-      )}
+      {hasArchiveBand && (
+        <div className="bg-mirai-surface-muted py-10">
+          <Container>
+            <div className="flex flex-col gap-10">
+              {showPressCard && heroData?.latestConference && (
+                <PressConferenceCard
+                  conference={heroData.latestConference}
+                  recent={heroData.recentConferences}
+                />
+              )}
 
-      {/* 地域懇談会バナー */}
-      <Container className="pt-4">
-        <CommunityConsultationBanner />
-      </Container>
+              {showCommitteeSection && sectionsData && (
+                <CommitteeSection
+                  meetings={sectionsData.committeeMeetings}
+                  isInSession={currentSession !== null}
+                  className=""
+                />
+              )}
 
-      {/* 議案一覧セクション */}
-      <Container className="">
-        <div className="py-10">
-          <main className="flex flex-col gap-16">
-            {/* 注目の議案セクション */}
-            <FeaturedBillSection bills={featuredBills} />
-
-            {/* タグ別議案一覧セクション */}
-            <BillsByTagSection
-              billsByTag={billsByTag}
-              featuredBillIds={featuredBillIds}
-              sessionSlug={activeSessionSlug}
-            />
-          </main>
+              {showQuestionsSection && sectionsData && (
+                <QuestionsSection
+                  questions={sectionsData.questions}
+                  sessionName={sectionsData.questionSessionName}
+                  className="rounded-[28px] bg-white p-5 pc:rounded-[32px] pc:p-9"
+                />
+              )}
+            </div>
+          </Container>
         </div>
-      </Container>
+      )}
 
-      {/* アーカイブセクション */}
-      <div className="bg-mirai-surface-muted py-10">
-        <Container>
-          <ArchiveSection
-            sessions={pastSessions}
-            questionSessions={questionSessions}
-            pressConferences={pressConferences}
-            consultations={consultations}
-          />
+      {siteConfig.features.bills && (
+        <Container className="">
+          <div className="py-10">
+            <main className="flex flex-col gap-16">
+              {siteConfig.features.featuredBills && (
+                <FeaturedBillSection bills={featuredBills} />
+              )}
+
+              <BillsByTagSection
+                billsByTag={billsByTag}
+                featuredBillIds={featuredBillIds}
+                sessionSlug={activeSessionSlug}
+              />
+            </main>
+          </div>
         </Container>
-      </div>
+      )}
+
+      {siteConfig.features.search && (
+        <Container>
+          <ThemeSection className="mb-10 rounded-[28px] bg-white p-5 pc:mb-12 pc:rounded-[32px] pc:p-9" />
+        </Container>
+      )}
+
+      {siteConfig.features.bills && previousSessionData && (
+        <div className="bg-mirai-surface-muted py-10">
+          <Container>
+            <PreviousSessionSection
+              session={previousSessionData.session}
+              bills={previousSessionData.bills}
+              totalBillCount={previousSessionData.totalBillCount}
+            />
+          </Container>
+        </div>
+      )}
 
       <Container>
-        {/* みらい議会とは セクション */}
         <About />
-
-        {/* チームみらいについて セクション */}
         <TeamMirai />
-
-        {/* 免責事項 */}
         <BillDisclaimer />
       </Container>
 
-      {/* チャット機能 */}
       {siteConfig.features.aiChat && (
         <HomeChatClient
           currentDifficulty={currentDifficulty}
-          bills={billsByTag
-            .flatMap((x) => x.bills)
-            .concat(featuredBills)
-            .map(toBillChatContext)}
+          bills={chatBills}
         />
       )}
     </>
   );
+}
+
+export default async function Home() {
+  if (siteConfig.homeLayout === "archive") {
+    return <ArchiveHome />;
+  }
+  return <BillsHome />;
 }

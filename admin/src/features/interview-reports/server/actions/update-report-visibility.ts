@@ -49,7 +49,7 @@ export async function updateReportVisibilityAction(
 
     // Revalidate bill interview pages (reports are under interview config)
     revalidatePath(`/bills/${billId}`, "layout");
-    revalidateTag("public-interview-reports");
+    revalidateTag("public-interview-reports", "max");
 
     return { success: true };
   } catch (error) {

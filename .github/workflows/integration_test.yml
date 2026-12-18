@@ -1,10 +1,11 @@
 name: Integration Tests
 
+# 安芸高田市版は akitakata/develop が開発ブランチ
 on:
   push:
-    branches: [main, develop, akitakata/develop]
+    branches: [akitakata/develop]
   pull_request:
-    branches: [main, develop, akitakata/develop]
+    branches: [akitakata/develop]
 
 jobs:
   integration-test:
@@ -32,7 +33,8 @@ jobs:
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@b60b5899c73b63a2d2d651b1e90db8d4c9392f51 # v1.6.0
         with:
-          version: latest
+          # latest だと CLI のメジャー更新で設定ファイルの互換が切れ、CI が突然落ちるため固定する
+          version: 3.1.0
 
       - name: Start Supabase
         run: supabase start -x studio,imgproxy,logflare,vector,realtime,edge-runtime,supavisor,mailpit

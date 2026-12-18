@@ -15,7 +15,8 @@
 import { createAdminClient } from "../shared/helper";
 
 type TurnInput = {
-  speaker: "mayor" | "reporter" | "staff";
+  /** executive=市長 / reporter=記者 / secretariat=担当課職員 */
+  speaker: "executive" | "reporter" | "secretariat";
   speakerName: string | null;
   content: string;
   orderIndex: number;
@@ -130,7 +131,7 @@ const DATA: PressConferenceInput[] = [
             orderIndex: 0,
           },
           {
-            speaker: "mayor",
+            speaker: "executive",
             speakerName: null,
             content:
               "具体的な日付は決まっていないが、今月中に発送する準備を進めている。対象者は2025年12月1日時点で2万5430人。ただし単独世帯で亡くなられた方や国外転出者を除くため、実際の人数はそれより少なくなる見込み。",
@@ -152,7 +153,7 @@ const DATA: PressConferenceInput[] = [
             orderIndex: 0,
           },
           {
-            speaker: "mayor",
+            speaker: "executive",
             speakerName: null,
             content:
               "甲立駅で有人販売を委託していたが、委託先から予定より早く終了したいという連絡があった。地元からの存続要望もある中で、2月下旬にJR西日本の社長を訪問し、市として存続が難しい状況と経緯を説明した上で券売機の設置をお願いした。社長にも状況をご理解いただき、後日「新年度になるが券売機設置の方向で社内協議を進める」と連絡をいただいた。市の負担は場所の提供と電気代のみで、その他コストはJR側が負担。今年度早々に設置されると見込んでいる。",
@@ -215,7 +216,7 @@ const DATA: PressConferenceInput[] = [
             orderIndex: 0,
           },
           {
-            speaker: "mayor",
+            speaker: "executive",
             speakerName: null,
             content:
               "夕飯時の時間帯だったり、暗くなってから出かけるのが出づらいというお声をいただいていましたので、今回は昼間の時間帯に切り替えてみました。ただ、1回分は夜の時間帯も設定していますので、昼間の参加が難しい方はそちらにご参加ください。",
@@ -229,7 +230,7 @@ const DATA: PressConferenceInput[] = [
             orderIndex: 2,
           },
           {
-            speaker: "mayor",
+            speaker: "executive",
             speakerName: null,
             content:
               "正式な数ではないのですが、日常的に市民の方からそういったお声を聞いているというところです。",
@@ -251,7 +252,7 @@ const DATA: PressConferenceInput[] = [
             orderIndex: 0,
           },
           {
-            speaker: "mayor",
+            speaker: "executive",
             speakerName: null,
             content:
               "これまでは大阪のメルパルクホールや堺市のフェニーチェといった施設で開催しています。詳細な過去の開催場所や収容人数については手元にありませんので、後日共有します。チケットについては、完売の年もありますが、昨年は一部残ってしまいました。",
@@ -265,7 +266,7 @@ const DATA: PressConferenceInput[] = [
             orderIndex: 2,
           },
           {
-            speaker: "mayor",
+            speaker: "executive",
             speakerName: null,
             content:
               "参加される北広島町・安芸太田町にもご負担いただいており、各市町120万円の負担となっています。",
@@ -424,7 +425,7 @@ const DATA: PressConferenceInput[] = [
             orderIndex: 0,
           },
           {
-            speaker: "mayor",
+            speaker: "executive",
             speakerName: null,
             content:
               "今進めているLED化によって傾向灯からLEDに更新されることで二酸化炭素が削減され、その削減量がJクレジットとして創出されます。このJクレジットを他の環境政策の財源として活用することを考えています。",
@@ -437,7 +438,7 @@ const DATA: PressConferenceInput[] = [
             orderIndex: 2,
           },
           {
-            speaker: "mayor",
+            speaker: "executive",
             speakerName: null,
             content:
               "今回の協定はLEDに特化していますが、例えば森林管理、ボイラーや空調設備の更新などによってもJクレジットが創出される可能性があります。こうした創出ポテンシャルについて調査を行っていただく内容になります。",
@@ -450,7 +451,7 @@ const DATA: PressConferenceInput[] = [
             orderIndex: 4,
           },
           {
-            speaker: "mayor",
+            speaker: "executive",
             speakerName: null,
             content:
               "Jクレジット自体が収入になり、そのお金を他の環境政策に回して実行していくことができます。",
@@ -472,7 +473,7 @@ const DATA: PressConferenceInput[] = [
             orderIndex: 0,
           },
           {
-            speaker: "mayor",
+            speaker: "executive",
             speakerName: null,
             content:
               "サッカー公園については、オープンから年数が経過し施設修繕費が年々増加しています。近年の小規模修繕だけでもかなりの費用がかかっており、それに加えてサンフレッチェのSNSや各メディアへの露出効果を総合的に勘案して金額を設定しました。文化センター3施設については、前回クリスタルジオのネーミングライツを実施した際の金額帯に合わせた形にしています。",
@@ -494,7 +495,7 @@ const DATA: PressConferenceInput[] = [
             orderIndex: 0,
           },
           {
-            speaker: "mayor",
+            speaker: "executive",
             speakerName: null,
             content:
               "安芸高田市には2つの県立高等学校があります。その1つである向原高校が募集停止になるということは、素直に残念・寂しい思いがしております。同窓会の皆さんや活生会委員会の皆様が公営塾・民間塾・下宿など様々な取り組みをされましたが、入学者の増加にはなかなかつながりませんでした。厳しい現実の上にこの決定がなされたと思います。",
@@ -508,7 +509,7 @@ const DATA: PressConferenceInput[] = [
             orderIndex: 2,
           },
           {
-            speaker: "mayor",
+            speaker: "executive",
             speakerName: null,
             content:
               "もう1校残る吉田高校が受け皿になるようにしっかりと向原高校の伝統も受け継ぎながら、サンフレッチェのユース・今後はジュニアユースも入ってきますので、中学校・高校の連携も含めて新たな魅力を今から考えていきたいと思います。",
@@ -530,7 +531,7 @@ const DATA: PressConferenceInput[] = [
             orderIndex: 0,
           },
           {
-            speaker: "mayor",
+            speaker: "executive",
             speakerName: null,
             content:
               "9月1日は例年通りの取り組みを行います。それ以外に市民対象の防災フェアのような体験会も開催したいと今計画中です。",
@@ -552,7 +553,7 @@ const DATA: PressConferenceInput[] = [
             orderIndex: 0,
           },
           {
-            speaker: "mayor",
+            speaker: "executive",
             speakerName: null,
             content:
               "先般、緊急猟のマニュアルを制定しました。それに基づいて運用していきたいと思います。子どもたちへの安全対策については引き続き熊鈴の配布や学校での啓発、猟友会との連携などに力を入れていきます。猟友会・警察との連携は日々取っており、マニュアルができたことによって円滑に動けるようにしていきたいと思います。",
@@ -566,7 +567,7 @@ const DATA: PressConferenceInput[] = [
             orderIndex: 2,
           },
           {
-            speaker: "mayor",
+            speaker: "executive",
             speakerName: null,
             content:
               "まだマニュアルを制定したばかりで具体的な訓練には至っていませんが、有事の際に迷わず対応できるよう、担当部の方で猟友会との関係をしっかり維持してもらっています。警察との連携も日々取っており、マニュアルができたことで円滑に動けるよう、今後もこれらが起こらないことに向けた対策にもしっかりと力を入れていきたいと思います。",
@@ -673,7 +674,7 @@ const DATA: PressConferenceInput[] = [
             orderIndex: 0,
           },
           {
-            speaker: "mayor",
+            speaker: "executive",
             speakerName: null,
             content:
               "もちろん利用促進を狙っての企画展ということもあります。それと全通90周年を記念してということもありますので、芸備線は普段その歴史に触れることがありませんから、こういう企画展で触れてもらうことによって、また芸備線の魅力を感じてもらい、少しでも利用しよう、乗って残そう芸備線ということに皆さんの思いがなっていただければという狙いもあります。",
@@ -812,7 +813,7 @@ const DATA: PressConferenceInput[] = [
             orderIndex: 0,
           },
           {
-            speaker: "staff",
+            speaker: "secretariat",
             speakerName: "教育総務課",
             content:
               "学校の設定についてはまだ検討していませんでしたので、この後調整をさせていただいて、ご連絡させていただくということでよろしいでしょうか。",
@@ -826,7 +827,7 @@ const DATA: PressConferenceInput[] = [
             orderIndex: 2,
           },
           {
-            speaker: "staff",
+            speaker: "secretariat",
             speakerName: "教育総務課",
             content: "承知しました。",
             orderIndex: 3,
@@ -847,7 +848,7 @@ const DATA: PressConferenceInput[] = [
             orderIndex: 0,
           },
           {
-            speaker: "staff",
+            speaker: "secretariat",
             speakerName: "政策企画課",
             content:
               "岡本隊員、椎葉隊員、松川隊員、下林隊員が2年目を終えて、今3年目に入っている者でございます。寺内隊員が今年で1年目だったかと思います。手元に細かい数字がないのですが、長門隊員が2年目、中川隊員が1年が終わったところということになろうかと思います。詳細につきましては、後ほど資料を提供させていただきます。",
@@ -996,7 +997,7 @@ const DATA: PressConferenceInput[] = [
             orderIndex: 0,
           },
           {
-            speaker: "staff",
+            speaker: "secretariat",
             speakerName: "生涯学習課",
             content:
               "上位1位・2位・3位に賞金を用意しております。金額は1位が1万円、2位が5,000円、3位が3,000円となっております。",
@@ -1009,7 +1010,7 @@ const DATA: PressConferenceInput[] = [
             orderIndex: 2,
           },
           {
-            speaker: "staff",
+            speaker: "secretariat",
             speakerName: "生涯学習課",
             content: "はい、小学生の場合も現金をお渡しするようにしています。",
             orderIndex: 3,

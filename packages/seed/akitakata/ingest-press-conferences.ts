@@ -14,8 +14,33 @@
 import { readFileSync } from "fs";
 import { createAdminClient } from "../shared/helper";
 
+type TurnSpeaker = "executive" | "reporter" | "secretariat";
+
+/**
+ * 入力JSONの話者区分をDBの値へ変換する。
+ * 旧スキーマの値（mayor=市長, staff=担当課職員）で書かれたJSONもそのまま取り込めるようにする。
+ */
+const SPEAKER_MAP: Record<string, TurnSpeaker> = {
+  executive: "executive",
+  mayor: "executive",
+  reporter: "reporter",
+  secretariat: "secretariat",
+  staff: "secretariat",
+};
+
+function toTurnSpeaker(speaker: string): TurnSpeaker {
+  const mapped = SPEAKER_MAP[speaker];
+  if (!mapped) {
+    throw new Error(
+      `未知の話者区分です: "${speaker}"（executive / reporter / secretariat のいずれか）`
+    );
+  }
+  return mapped;
+}
+
 type TurnInput = {
-  speaker: "mayor" | "reporter";
+  /** executive（市長）/ reporter（記者）/ secretariat（担当課職員）。旧値 mayor / staff も可 */
+  speaker: string;
   speakerName: string | null;
   content: string;
   orderIndex: number;
@@ -47,6 +72,13 @@ type PressConferenceInput = {
 async function ingestPressConference(jsonPath: string) {
   const raw = readFileSync(jsonPath, "utf-8");
   const pc: PressConferenceInput = JSON.parse(raw);
+
+  // 途中まで投入された状態を残さないよう、DBに書く前に話者区分を検証する
+  for (const item of pc.items) {
+    for (const turn of item.turns) {
+      toTurnSpeaker(turn.speaker);
+    }
+  }
 
   const supabase = createAdminClient();
   console.log(`🎤 会見データの投入を開始します: ${pc.slug}`);
@@ -104,7 +136,7 @@ async function ingestPressConference(jsonPath: string) {
         .insert(
           item.turns.map((turn) => ({
             press_conference_item_id: itemData.id,
-            speaker: turn.speaker,
+            speaker: toTurnSpeaker(turn.speaker),
             speaker_name: turn.speakerName,
             content: turn.content,
             order_index: turn.orderIndex,

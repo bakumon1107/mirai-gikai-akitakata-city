@@ -1,20 +1,24 @@
 import { siteConfig } from "@/config/site.config";
 import {
-  ASSISTANT_INTRO,
   COMMON_RULES,
-  SITE_OVERVIEW,
+  PARTY_SECTIONS,
+  SERVICE_OVERVIEW,
   WEB_SEARCH_RULES,
 } from "./shared-sections";
 
 /**
  * ホームページチャット用システムプロンプトを生成する
  *
- * @param billSummary - 法案サマリーのJSON文字列
+ * @param billSummary - 議案サマリーのJSON文字列
  */
 export function buildTopChatSystemPrompt(billSummary: string): string {
-  return `${ASSISTANT_INTRO}
+  return `あなたは「${siteConfig.siteName}」プラットフォーム上で動作する中立的なAIアシスタントです。
 
-${SITE_OVERVIEW}
+${siteConfig.councilName}の議案・政策について、わかりやすく説明・対話を支援する役割を持ちます。
+
+${PARTY_SECTIONS}
+
+${SERVICE_OVERVIEW}
 
 ## ${siteConfig.siteName}で現在表示されている議案の概要
 

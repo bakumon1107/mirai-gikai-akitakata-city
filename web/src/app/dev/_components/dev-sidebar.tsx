@@ -4,7 +4,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { ExternalLink, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { previewRegistry } from "../_lib/registry";
@@ -22,18 +22,31 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           <ul className="space-y-1">
             {group.items.map((item) => (
               <li key={item.path}>
-                <Link
-                  href={item.path as Route}
-                  onClick={onNavigate}
-                  className={cn(
-                    "block px-3 py-1.5 rounded text-sm transition-colors",
-                    pathname === item.path
-                      ? "bg-primary text-white"
-                      : "text-mirai-text hover:bg-mirai-surface"
-                  )}
-                >
-                  {item.label}
-                </Link>
+                {item.external ? (
+                  <a
+                    href={item.path}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={onNavigate}
+                    className="flex items-center justify-between gap-1.5 px-3 py-1.5 rounded text-sm transition-colors text-mirai-text hover:bg-mirai-surface"
+                  >
+                    <span>{item.label}</span>
+                    <ExternalLink className="size-3.5 shrink-0 text-mirai-text-muted" />
+                  </a>
+                ) : (
+                  <Link
+                    href={item.path as Route}
+                    onClick={onNavigate}
+                    className={cn(
+                      "block px-3 py-1.5 rounded text-sm transition-colors",
+                      pathname === item.path
+                        ? "bg-primary text-white"
+                        : "text-mirai-text hover:bg-mirai-surface"
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

@@ -27,8 +27,11 @@ export function BillShareButtonsClient({
     setIsModalOpen(false);
   };
 
+  // 報告フォームが未設定の場合はボタンを出さない（本家フォームへの誤誘導を防ぐ）
+  const reportUrl = siteConfig.externalLinks.report;
+
   const handleReport = () => {
-    window.open(siteConfig.externalLinks.report, "_blank");
+    window.open(reportUrl, "_blank");
   };
 
   return (
@@ -48,7 +51,7 @@ export function BillShareButtonsClient({
           />
           記事を共有する
         </Button>
-        {siteConfig.externalLinks.report && (
+        {reportUrl && (
           <Button
             variant="outline"
             onClick={handleReport}

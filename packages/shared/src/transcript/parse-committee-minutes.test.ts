@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   classifyCommitteeSpeaker,
   extractAgenda,
+  isProceduralSpeech,
   parseCommitteeMinutes,
 } from "./parse-committee-minutes";
 
@@ -94,6 +95,38 @@ describe("parseCommitteeMinutes", () => {
 describe("classifyCommitteeSpeaker", () => {
   it("副委員長も委員長として扱う", () => {
     expect(classifyCommitteeSpeaker("新田副委員長")).toBe("chairperson");
+  });
+});
+
+describe("isProceduralSpeech", () => {
+  it("委員長の指名・答弁の求め・休憩の宣言は議事進行として除く", () => {
+    for (const text of [
+      "答弁を求めます。森竹課長。",
+      "ほかに質疑はありませんか。秋田委員。",
+      "休憩を閉じて、会議を再開します。続いて、報告事項に移ります。",
+    ]) {
+      expect(isProceduralSpeech({ speakerType: "chairperson", text })).toBe(
+        true
+      );
+    }
+  });
+
+  it("委員長でも採決の結果を述べた発言は残す", () => {
+    expect(
+      isProceduralSpeech({
+        speakerType: "chairperson",
+        text: "起立多数であります。よって、本件は原案のとおり可決すべきものと決しました。",
+      })
+    ).toBe(false);
+  });
+
+  it("委員・執行部の発言は短くても残す", () => {
+    expect(
+      isProceduralSpeech({ speakerType: "executive", text: "はい、そのとおりです。" })
+    ).toBe(false);
+    expect(
+      isProceduralSpeech({ speakerType: "member", text: "あれば、お願いします。" })
+    ).toBe(false);
   });
 });
 

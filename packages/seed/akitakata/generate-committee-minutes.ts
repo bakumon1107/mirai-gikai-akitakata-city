@@ -20,6 +20,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import {
   extractAgenda,
+  isProceduralSpeech,
   type ParsedCommitteeSpeech,
   parseCommitteeMinutes,
 } from "@mirai-gikai/shared/transcript/committee-minutes";
@@ -240,8 +241,12 @@ async function generate(spec: CommitteeMinutesSpec, workDir: string) {
       ([k, v]) => [Number(k), v]
     )
   );
+  // 議事進行だけの発言（委員長の指名など）は公開しないので書き換えない
   const pending = speeches.filter(
-    (s) => s.text.length >= SHORT_SPEECH_CHARS && !simple.has(s.voiceNo)
+    (s) =>
+      !isProceduralSpeech(s) &&
+      s.text.length >= SHORT_SPEECH_CHARS &&
+      !simple.has(s.voiceNo)
   );
   const batches = batchSpeeches(pending);
   for (const [i, batch] of batches.entries()) {
@@ -274,8 +279,9 @@ async function generate(spec: CommitteeMinutesSpec, workDir: string) {
     topics: structure.topics,
     speeches: speeches.map((s) => ({
       ...s,
-      simpleText:
-        s.text.length < SHORT_SPEECH_CHARS
+      simpleText: isProceduralSpeech(s)
+        ? ""
+        : s.text.length < SHORT_SPEECH_CHARS
           ? s.text
           : (simple.get(s.voiceNo) ?? ""),
     })),

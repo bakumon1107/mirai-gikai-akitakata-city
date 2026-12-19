@@ -10,6 +10,7 @@
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { isProceduralSpeech } from "@mirai-gikai/shared/transcript/committee-minutes";
 import { normalizeTranscriptText } from "@mirai-gikai/shared/transcript/unwrap";
 import { createAdminClient } from "../shared/helper";
 import {
@@ -84,7 +85,8 @@ async function ingest(
       speakerLabel: s.speakerLabel,
       speakerType: s.speakerType,
       text: s.text,
-      simpleText: s.simpleText || undefined,
+      // 議事進行だけの発言は simpleText を持たせず、公開ページに出さない
+      simpleText: isProceduralSpeech(s) ? undefined : s.simpleText || undefined,
     })),
     raw_text: normalizeTranscriptText(meeting.rawText),
     // 議題の入れ替えが終わるまでは下書きにしておき、途中で失敗しても半端な状態を公開しない

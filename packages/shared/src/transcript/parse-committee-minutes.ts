@@ -31,10 +31,28 @@ function compactLabel(label: string): string {
   return label.replace(/[\s　]+/g, "");
 }
 
+// 副委員長も議事進行役なので委員長と同じ chairperson に分類する
 export function classifyCommitteeSpeaker(label: string): CommitteeSpeakerType {
   if (/委員長$/.test(label)) return "chairperson";
   if (/委員$/.test(label)) return "member";
   return "executive";
+}
+
+// 委員長の発言のうち、採決の結果として残すもの（「原案のとおり可決すべきものと決しました」など）
+const VOTE_RESULT_RE = /(可決|否決|認定|不認定|採択|不採択|承認)すべきもの/;
+
+/**
+ * 公開ページに出さない議事進行だけの発言か。
+ * 委員長の指名・「答弁を求めます」・休憩や再開の宣言などは中身が無いので除き、
+ * 採決の結果を述べた発言だけ残す。委員・執行部の発言は短くても答えなので残す。
+ */
+export function isProceduralSpeech(speech: {
+  speakerType: CommitteeSpeakerType;
+  text: string;
+}): boolean {
+  return (
+    speech.speakerType === "chairperson" && !VOTE_RESULT_RE.test(speech.text)
+  );
 }
 
 export function parseCommitteeMinutes(

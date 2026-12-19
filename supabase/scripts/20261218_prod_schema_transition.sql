@@ -81,6 +81,9 @@ ALTER TABLE public.committees ADD COLUMN committee_type text NOT NULL DEFAULT 's
 ALTER TABLE public.committees
   ADD CONSTRAINT committees_committee_type_check
   CHECK (committee_type = ANY (ARRAY['standing'::text, 'special'::text, 'budget'::text, 'audit'::text, 'management'::text]));
+-- 既存行は既定値 standing になるため、予算決算常任委員会だけ区分を正す
+UPDATE public.committees SET committee_type = 'budget'
+  WHERE name = '予算決算常任委員会';
 
 -- council_sessions
 ALTER TABLE public.council_sessions ADD COLUMN schedule_milestones jsonb;

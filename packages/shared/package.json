@@ -42,6 +42,10 @@
     "./transcript/unwrap": {
       "types": "./src/transcript/unwrap-transcript.ts",
       "default": "./src/transcript/unwrap-transcript.ts"
+    },
+    "./transcript/committee-minutes": {
+      "types": "./src/transcript/parse-committee-minutes.ts",
+      "default": "./src/transcript/parse-committee-minutes.ts"
     }
   },
   "peerDependencies": {

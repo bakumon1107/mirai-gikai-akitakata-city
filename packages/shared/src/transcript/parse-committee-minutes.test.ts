@@ -138,12 +138,15 @@ describe("isProceduralSpeech", () => {
   });
 
   it("委員長でも採決の結果を述べた発言は残す", () => {
-    expect(
-      isProceduralSpeech({
-        speakerType: "chairperson",
-        text: "起立多数であります。よって、本件は原案のとおり可決すべきものと決しました。",
-      })
-    ).toBe(false);
+    for (const text of [
+      "起立多数であります。よって、本件は原案のとおり可決すべきものと決しました。",
+      "よって、本請願は不採択とすべきものと決定いたしました。",
+      "よって、認定第1号は認定することに決しました。",
+    ]) {
+      expect(isProceduralSpeech({ speakerType: "chairperson", text })).toBe(
+        false
+      );
+    }
   });
 
   it("委員・執行部の発言は短くても残す", () => {

@@ -277,8 +277,19 @@ function readJson<T>(filePath: string): T | null {
     : null;
 }
 
+/**
+ * 途中で書き込みに失敗しても、前回までの正常なファイル（再開用のキャッシュ）を壊さないよう、
+ * 同じフォルダの一時ファイルに書いてから置き換える。
+ */
 function writeJson(filePath: string, value: unknown): void {
-  fs.writeFileSync(filePath, `${JSON.stringify(value, null, 2)}\n`);
+  const tmpPath = `${filePath}.${process.pid}.tmp`;
+  try {
+    fs.writeFileSync(tmpPath, `${JSON.stringify(value, null, 2)}\n`);
+    fs.renameSync(tmpPath, filePath);
+  } catch (e) {
+    fs.rmSync(tmpPath, { force: true });
+    throw e;
+  }
 }
 
 /**
@@ -393,12 +404,21 @@ async function generate(spec: CommitteeMinutesSpec, workDir: string) {
         : (simple.get(s.voiceNo) ?? ""),
   }));
 
-  const exchanges = generateTopicExchanges(
-    spec,
-    structure.topics,
-    generatedSpeeches,
-    workDir
-  );
+  // 変換できていない発言があるうちは主なやり取りを作らない（欠けた入力から作った結果をキャッシュに残さない）
+  const exchanges =
+    missing.length > 0
+      ? {}
+      : generateTopicExchanges(
+          spec,
+          structure.topics,
+          generatedSpeeches,
+          workDir
+        );
+  if (missing.length > 0) {
+    console.warn(
+      "  ⚠️  変換されなかった発言があるため、主なやり取りは作りませんでした（再実行で作成）"
+    );
+  }
 
   const meeting: GeneratedMeeting = {
     id: spec.id,

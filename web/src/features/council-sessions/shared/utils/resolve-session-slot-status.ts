@@ -45,10 +45,11 @@ function monthOf(session: CouncilSession): number {
   return Number(session.start_date.slice(5, 7));
 }
 
-function resolveSlotMonth(
+/** 開会月か名称内の月が通常開催月に含まれれば、その月。どちらも外れなら null */
+function resolvePrimarySlotMonth(
   session: CouncilSession,
   configuredMonths: readonly number[]
-): number {
+): number | null {
   const startMonth = monthOf(session);
   if (configuredMonths.includes(startMonth)) return startMonth;
 
@@ -58,14 +59,26 @@ function resolveSlotMonth(
     const namedMonth = Number(nameMatch[1]);
     if (configuredMonths.includes(namedMonth)) return namedMonth;
   }
+  return null;
+}
 
-  // 例: 3月定例会が2月中に開会する場合など、閉会月が通常開催月に含まれればその枠へ寄せる
+/**
+ * 開会月・名称で枠が決まらない会期の枠。
+ * 例: 3月定例会が2月中に開会する場合など、閉会月が通常開催月に含まれ、
+ * その枠がまだ空いていればそこへ寄せる。埋まっていれば開会月の枠に残す（片方が消えないように）。
+ */
+function resolveFallbackSlotMonth(
+  session: CouncilSession,
+  configuredMonths: readonly number[],
+  occupied: ReadonlyMap<number, CouncilSession>
+): number {
   if (session.end_date) {
     const endMonth = Number(session.end_date.slice(5, 7));
-    if (configuredMonths.includes(endMonth)) return endMonth;
+    if (configuredMonths.includes(endMonth) && !occupied.has(endMonth)) {
+      return endMonth;
+    }
   }
-
-  return startMonth;
+  return monthOf(session);
 }
 
 /**
@@ -83,12 +96,21 @@ export function resolveSessionSlots(
   const now = toComparable(today);
 
   const byMonth = new Map<number, CouncilSession>();
-  for (const session of sessions.filter(isRegularSession)) {
-    const month = resolveSlotMonth(session, months);
+  const place = (month: number, session: CouncilSession) => {
     const existing = byMonth.get(month);
     if (!existing || session.start_date < existing.start_date) {
       byMonth.set(month, session);
     }
+  };
+  // 開会月・名称で枠が決まる会期を先に置き、閉会月への寄せはその後で空き枠にだけ行う
+  const deferred: CouncilSession[] = [];
+  for (const session of sessions.filter(isRegularSession)) {
+    const month = resolvePrimarySlotMonth(session, months);
+    if (month == null) deferred.push(session);
+    else place(month, session);
+  }
+  for (const session of deferred) {
+    place(resolveFallbackSlotMonth(session, months, byMonth), session);
   }
 
   // 通常開催月以外の定例会が登録されていても帯から黙って消えないようマージして昇順化する

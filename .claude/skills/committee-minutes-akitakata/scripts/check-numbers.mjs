@@ -11,6 +11,10 @@
 import fs from "node:fs";
 import path from "node:path";
 
+// packages/shared/src/transcript/parse-committee-minutes.ts の VOTE_RESULT_RE と同じ条件にすること
+// （.mjs から TS を読み込めないため写している）
+const VOTE_RESULT_RE = /(可決|否決|認定|採択|承認)(と?すべきもの|することに)/;
+
 const [dir, ...ids] = process.argv.slice(2);
 if (!dir || ids.length === 0) {
   console.error("使い方: node check-numbers.mjs <作業フォルダ> <id> [id ...]");
@@ -45,7 +49,10 @@ for (const id of ids) {
   let simpleChars = 0;
   for (const s of meeting.speeches) {
     if (!s.simpleText) {
-      if (s.speakerType !== "chairperson") empty++;
+      // 公開すべき発言（委員長以外と、委員長の採決結果の宣告）に simpleText が無ければ数える
+      if (s.speakerType !== "chairperson" || VOTE_RESULT_RE.test(s.text)) {
+        empty++;
+      }
       continue;
     }
     rawChars += s.text.length;
@@ -69,7 +76,7 @@ for (const id of ids) {
 
   const ratio = rawChars ? (simpleChars / rawChars).toFixed(2) : "-";
   console.log(
-    `${id}: 議題${meeting.topics.length} 主なやり取り${pairs}組 長さの比${ratio} 未変換(委員長以外)${empty} 原文にない数字${bad.length}`
+    `${id}: 議題${meeting.topics.length} 主なやり取り${pairs}組 長さの比${ratio} 未変換(公開対象)${empty} 原文にない数字${bad.length}`
   );
   for (const b of bad) console.log(`  ${b}`);
   problems += bad.length + empty;

@@ -180,6 +180,30 @@ describe("resolveSessionSlots", () => {
     expect(slots[0].session?.id).toBe("s1-feb");
   });
 
+  it("閉会月の枠に別の定例会がある場合は、閉会月へ寄せず両方を残す", () => {
+    const sessions = [
+      makeSession({
+        id: "s5-span",
+        name: "令和8年 第2回定例会",
+        start_date: "2026-05-10",
+        end_date: "2026-06-02",
+      }),
+      makeSession({
+        id: "s6-reg",
+        name: "令和8年 第3回定例会",
+        start_date: "2026-06-05",
+        end_date: "2026-06-20",
+      }),
+    ];
+    const slots = resolveSessionSlots(sessions, "2026-12-18", [3, 6, 9, 12]);
+    expect(
+      slots.filter((s) => s.session).map((s) => [s.month, s.session?.id])
+    ).toEqual([
+      [5, "s5-span"],
+      [6, "s6-reg"],
+    ]);
+  });
+
   it("通常開催月に含まれない定例会も帯に残し強調対象になる", () => {
     const sessions = [
       makeSession({

@@ -40,7 +40,8 @@ export function classifyCommitteeSpeaker(label: string): CommitteeSpeakerType {
 }
 
 // 委員長の発言のうち、採決の結果として残すもの（「原案のとおり可決すべきものと決しました」など）
-const VOTE_RESULT_RE = /(可決|否決|認定|不認定|採択|不採択|承認)すべきもの/;
+// 「不採択とすべきもの」「認定することに決しました」のような言い方も含める（不認定・不採択は部分一致で拾う）
+const VOTE_RESULT_RE = /(可決|否決|認定|採択|承認)(と?すべきもの|することに)/;
 
 /**
  * 公開ページに出さない議事進行だけの発言か。

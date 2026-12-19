@@ -93,8 +93,34 @@ describe("parseCommitteeMinutes", () => {
 });
 
 describe("classifyCommitteeSpeaker", () => {
-  it("副委員長も委員長として扱う", () => {
+  it("話者名だけでは副委員長も委員長として扱う", () => {
     expect(classifyCommitteeSpeaker("新田副委員長")).toBe("chairperson");
+  });
+});
+
+describe("副委員長の扱い", () => {
+  it("委員長が進行している会議では、副委員長の質疑を委員の発言として扱う", () => {
+    const parsed = parseCommitteeMinutes(
+      [
+        "○南澤委員長    質疑を行います。新田副委員長。",
+        "○新田副委員長    成果指標の目標はどう決めましたか。",
+      ].join("\n")
+    );
+    expect(parsed.map((s) => s.speakerType)).toEqual([
+      "chairperson",
+      "member",
+    ]);
+    expect(isProceduralSpeech(parsed[1])).toBe(false);
+  });
+
+  it("委員長の発言が無い会議では、副委員長を進行役として扱う", () => {
+    const parsed = parseCommitteeMinutes(
+      [
+        "○新田副委員長    ただいまから会議を開きます。",
+        "○熊高委員    質問します。",
+      ].join("\n")
+    );
+    expect(parsed[0].speakerType).toBe("chairperson");
   });
 });
 

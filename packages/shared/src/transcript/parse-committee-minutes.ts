@@ -31,7 +31,8 @@ function compactLabel(label: string): string {
   return label.replace(/[\s　]+/g, "");
 }
 
-// 副委員長も議事進行役なので委員長と同じ chairperson に分類する
+// 話者名だけで決める分類。副委員長はいったん chairperson にし、
+// 委員長が出席している会議では parseCommitteeMinutes が member に直す
 export function classifyCommitteeSpeaker(label: string): CommitteeSpeakerType {
   if (/委員長$/.test(label)) return "chairperson";
   if (/委員$/.test(label)) return "member";
@@ -92,7 +93,28 @@ export function parseCommitteeMinutes(
     }
   }
 
-  return speeches;
+  return reclassifyViceChair(speeches);
+}
+
+/**
+ * 委員長が出席して議事を進めている会議では、副委員長は委員として質疑するので member に直す。
+ * 委員長の発言が無い（欠席で副委員長が進行した）会議だけ、副委員長を chairperson のままにする。
+ * ※ 委員長が途中で席を外して副委員長が進行した場面までは見分けない
+ */
+function reclassifyViceChair(
+  speeches: ParsedCommitteeSpeech[]
+): ParsedCommitteeSpeech[] {
+  const chairPresent = speeches.some(
+    (s) => s.speakerType === "chairperson" && !isViceChair(s.speakerLabel)
+  );
+  if (!chairPresent) return speeches;
+  return speeches.map((s) =>
+    isViceChair(s.speakerLabel) ? { ...s, speakerType: "member" } : s
+  );
+}
+
+function isViceChair(label: string): boolean {
+  return /副委員長$/.test(label);
 }
 
 /**

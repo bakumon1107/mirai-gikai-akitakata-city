@@ -71,8 +71,8 @@ export function TopicExchanges({ discussionSummary }: Props) {
     <div className="mt-3 flex flex-col gap-2 md:pl-9">
       {heading}
       <ul className="flex flex-col gap-2">
-        {visible.map((e) => (
-          <ExchangeItem key={`${e.asker}-${e.question}`} exchange={e} />
+        {visible.map((e, i) => (
+          <ExchangeItem key={`${i}-${e.asker}`} exchange={e} />
         ))}
       </ul>
       {rest.length > 0 && (
@@ -82,8 +82,11 @@ export function TopicExchanges({ discussionSummary }: Props) {
             <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" />
           </summary>
           <ul className="mt-2 flex flex-col gap-2">
-            {rest.map((e) => (
-              <ExchangeItem key={`${e.asker}-${e.question}`} exchange={e} />
+            {rest.map((e, i) => (
+              <ExchangeItem
+                key={`${VISIBLE_EXCHANGES + i}-${e.asker}`}
+                exchange={e}
+              />
             ))}
           </ul>
         </details>

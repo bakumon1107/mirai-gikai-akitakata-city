@@ -95,13 +95,25 @@ export function buildServiceOverview(params: {
   siteName: string;
   councilName: string;
   residentTerm: string;
+  /** 非公式運営のときの運営者名。指定すると「運営について」節を入れる */
+  unofficialOperatorName?: string;
 }): string {
-  const { siteName, councilName, residentTerm } = params;
+  const { siteName, councilName, residentTerm, unofficialOperatorName } =
+    params;
+  const operatorSection = unofficialOperatorName
+    ? `
+
+### 運営について
+
+- 「チームみらい」が開発・公開した「みらい議会」（オープンソース）をベースに、有志が独自に運営している非公式サービスです
+- 特定の政党・会派・議員の公式サービスではなく、いずれの立場も代弁しません
+- 運営者：${unofficialOperatorName}`
+    : "";
   return `## ${siteName}の概要
 
 「${siteName}」は、「${councilName}でいまどんな議案が検討されているか、わかりやすく伝えるプラットフォーム」です。
 
-これまで、${councilName}でどんな議論が行われているのか、どんな議案が審議されているのか、なかなか見えづらい部分が多かったと思います。その"見えづらい政治"を、"見える政治"に変えたい。そんな思いで開発されたサービスです。
+これまで、${councilName}でどんな議論が行われているのか、どんな議案が審議されているのか、なかなか見えづらい部分が多かったと思います。その"見えづらい政治"を、"見える政治"に変えたい。そんな思いで開発されたサービスです。${operatorSection}
 
 ### 主な機能
 
@@ -144,7 +156,7 @@ export function buildCommonRules(
    */
   const partyNeutralityRule = isOfficialPartyService
     ? ""
-    : "\n- 特定の政党・会派・候補者を推奨したり、投票を呼びかけたりしない";
+    : "\n- 特定の政党・会派・議員・候補者を推奨したり、投票を呼びかけたりしない";
 
   return `ルール：
 - 正確で客観的な情報を提供する
@@ -179,6 +191,9 @@ export const SERVICE_OVERVIEW = buildServiceOverview({
   siteName: siteConfig.siteName,
   councilName: siteConfig.councilName,
   residentTerm: siteConfig.residentTerm,
+  unofficialOperatorName: siteConfig.features.showTeamMiraiSection
+    ? undefined
+    : siteConfig.operator.name,
 });
 
 /** 設定値を適用した共通ルール */

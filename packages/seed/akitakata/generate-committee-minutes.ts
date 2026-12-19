@@ -36,6 +36,7 @@ import {
 } from "./committee-minutes-r8-data";
 import type {
   GeneratedMeeting,
+  GeneratedSpeech,
   GeneratedTopic,
 } from "./committee-minutes-types";
 
@@ -169,6 +170,11 @@ ${topic.summary}
 ${speeches.map((s) => `[${s.voiceNo}] ${s.speakerLabel}：${s.simpleText}`).join("\n")}`;
 }
 
+/** 保存形式（1行1発言）を崩さないよう改行を除く */
+function toOneLine(s: string): string {
+  return s.replace(/\s*\n\s*/g, "").trim();
+}
+
 function toExchanges(parsed: unknown): DiscussionExchange[] {
   const items = (parsed as { exchanges?: unknown })?.exchanges;
   if (!Array.isArray(items)) throw new Error("exchanges がありません");
@@ -185,16 +191,16 @@ function toExchanges(parsed: unknown): DiscussionExchange[] {
     ) {
       return [];
     }
-    // 保存形式（1行1発言）を崩さないよう改行は除く
-    const oneLine = (s: string) => s.replace(/\s*\n\s*/g, "").trim();
-    return [
-      {
-        asker: oneLine(asker),
-        question: oneLine(question),
-        answerer: oneLine(answerer),
-        answer: oneLine(answer),
-      },
-    ];
+    const exchange = {
+      asker: toOneLine(asker),
+      question: toOneLine(question),
+      answerer: toOneLine(answerer),
+      answer: toOneLine(answer),
+    };
+    // 空の項目があると保存形式が解析できず、議題全体が段落表示に戻るので捨てる
+    return Object.values(exchange).some((v) => v.length === 0)
+      ? []
+      : [exchange];
   });
 }
 
@@ -275,6 +281,41 @@ function writeJson(filePath: string, value: unknown): void {
   fs.writeFileSync(filePath, `${JSON.stringify(value, null, 2)}\n`);
 }
 
+/**
+ * 段階3: 議題ごとの「主なやり取り」（問と答のペア）。
+ * 議題の順番（添字）をキーに保存し、途中から再開できるようにする。
+ * 議題の分け方（structure.json）を作り直したら、このキャッシュも消すこと。
+ */
+function generateTopicExchanges(
+  spec: CommitteeMinutesSpec,
+  topics: GeneratedTopic[],
+  speeches: GeneratedSpeech[],
+  workDir: string
+): Record<string, DiscussionExchange[]> {
+  const exchangesPath = path.join(workDir, `${spec.id}.exchanges-v1.json`);
+  const exchanges =
+    readJson<Record<string, DiscussionExchange[]>>(exchangesPath) ?? {};
+  for (const [i, topic] of topics.entries()) {
+    // 質疑がなかった議題（discussion_summary が null）は作らない
+    if (topic.discussion_summary == null || exchanges[i] !== undefined) {
+      continue;
+    }
+    const inRange = speeches.filter(
+      (s) =>
+        s.voiceNo >= topic.start_voice_no &&
+        s.voiceNo <= topic.end_voice_no &&
+        s.simpleText.length > 0
+    );
+    if (inRange.length === 0) continue;
+    console.log(`  主なやり取りを生成中 議題${i + 1}（${inRange.length}発言）`);
+    exchanges[i] = toExchanges(
+      callClaude(buildExchangesPrompt(spec, topic, inRange))
+    );
+    writeJson(exchangesPath, exchanges);
+  }
+  return exchanges;
+}
+
 async function generate(spec: CommitteeMinutesSpec, workDir: string) {
   console.log(`\n📝 ${spec.title}`);
   const pdfPath = path.join(workDir, spec.pdfFile);
@@ -352,28 +393,12 @@ async function generate(spec: CommitteeMinutesSpec, workDir: string) {
         : (simple.get(s.voiceNo) ?? ""),
   }));
 
-  // 段階3: 議題ごとの「主なやり取り」（問と答のペア）。議題の順番ごとに保存して再開できるようにする
-  const exchangesPath = path.join(workDir, `${spec.id}.exchanges-v1.json`);
-  const exchanges =
-    readJson<Record<string, DiscussionExchange[]>>(exchangesPath) ?? {};
-  for (const [i, topic] of structure.topics.entries()) {
-    // 質疑がなかった議題（discussion_summary が null）は作らない
-    if (topic.discussion_summary == null || exchanges[i] !== undefined) {
-      continue;
-    }
-    const inRange = generatedSpeeches.filter(
-      (s) =>
-        s.voiceNo >= topic.start_voice_no &&
-        s.voiceNo <= topic.end_voice_no &&
-        s.simpleText.length > 0
-    );
-    if (inRange.length === 0) continue;
-    console.log(`  主なやり取りを生成中 議題${i + 1}（${inRange.length}発言）`);
-    exchanges[i] = toExchanges(
-      callClaude(buildExchangesPrompt(spec, topic, inRange))
-    );
-    writeJson(exchangesPath, exchanges);
-  }
+  const exchanges = generateTopicExchanges(
+    spec,
+    structure.topics,
+    generatedSpeeches,
+    workDir
+  );
 
   const meeting: GeneratedMeeting = {
     id: spec.id,

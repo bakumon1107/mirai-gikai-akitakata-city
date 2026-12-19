@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site.config";
 import { routes } from "@/lib/routes";
+import { formatJapaneseDatePlain } from "@/lib/utils/format-japanese-date";
 import type {
   BillSearchResult,
   CommitteeSearchResult,
@@ -32,11 +33,6 @@ const TAB_LABELS: Record<SearchTab, string> = {
   committees: "委員会",
   press: PRESS_LABEL,
 };
-
-function formatHeldAt(iso: string): string {
-  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
-  return `${y}年${m}月${d}日`;
-}
 
 const isArchiveLayout = siteConfig.homeLayout === "archive";
 const SECTION_LIMIT = isArchiveLayout ? 4 : 3;
@@ -146,7 +142,7 @@ function PressConferenceCard({ pc }: { pc: PressConferenceSearchResult }) {
       <div className="flex items-center gap-2 mb-1">
         <Mic className="size-4 text-mirai-text-muted shrink-0" />
         <span className="text-xs text-mirai-text-muted">
-          {PRESS_LABEL} · {formatHeldAt(pc.heldAt)}
+          {PRESS_LABEL} · {formatJapaneseDatePlain(pc.heldAt)}
         </span>
       </div>
       <p className="font-medium text-mirai-text text-sm leading-snug mb-2">

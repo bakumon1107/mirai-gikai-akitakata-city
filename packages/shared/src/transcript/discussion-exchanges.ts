@@ -12,7 +12,8 @@ export type DiscussionExchange = {
   answer: string;
 };
 
-const LINE_RE = /^(問|答)（([^）]+)）：(.+)$/;
+// 話者名に全角括弧が入っても読めるよう（例:「熊高（慎）委員」）、名前は最短一致で「）：」まで取る
+const LINE_RE = /^(問|答)（(.+?)）：(.+)$/;
 
 /** やり取りを discussion_summary に保存する文字列にする */
 export function formatDiscussionExchanges(

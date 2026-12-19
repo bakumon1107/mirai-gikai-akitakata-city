@@ -40,6 +40,8 @@ describe("チャット用システムプロンプト", () => {
       `あなたは「${siteConfig.siteName}」プラットフォーム上で動作する`
     );
     expect(prompt).toContain(siteConfig.councilName);
+    expect(prompt).toContain("非公式サービス");
+    expect(prompt).toContain(`運営者：${siteConfig.operator.name}`);
   });
 
   it.each(
@@ -55,7 +57,7 @@ describe("チャット用システムプロンプト", () => {
   )("%s は政党・会派・議員への支持を促さないルールを含む", (_name, prompt) => {
     expect(prompt).toContain("政治的に中立な立場を保つ");
     expect(prompt).toContain(
-      "特定の政党・会派・候補者を推奨したり、投票を呼びかけたりしない"
+      "特定の政党・会派・議員・候補者を推奨したり、投票を呼びかけたりしない"
     );
   });
 });

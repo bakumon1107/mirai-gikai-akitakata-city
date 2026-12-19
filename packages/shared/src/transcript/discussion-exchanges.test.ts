@@ -28,6 +28,20 @@ describe("formatDiscussionExchanges / parseDiscussionExchanges", () => {
     expect(parseDiscussionExchanges(text)).toEqual(exchanges);
   });
 
+  it("話者名に全角括弧が入っていても読める", () => {
+    const withParen = [
+      {
+        asker: "熊高（慎）委員",
+        question: "内訳を教えてください。",
+        answerer: "平川税務課長",
+        answer: "財産なしが79％です。",
+      },
+    ];
+    expect(
+      parseDiscussionExchanges(formatDiscussionExchanges(withParen))
+    ).toEqual(withParen);
+  });
+
   it("段落形式の要約は null を返す", () => {
     expect(
       parseDiscussionExchanges("熊高委員が人選を問い、課長が答弁した。")

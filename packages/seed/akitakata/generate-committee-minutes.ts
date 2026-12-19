@@ -6,6 +6,8 @@
  *   2. claude CLI で「会議全体の要約」と「議題ごとの要約・発言範囲」を作る
  *   3. claude CLI で各発言を「やさしい表現」（simpleText）に直す
  *      ※ 公開ページは simpleText のある発言だけを表示する
+ *   4. claude CLI で議題ごとの「主なやり取り」（問と答のペア）を作り、
+ *      discussion_summary に入れる
  *
  * 生成物は作業フォルダに <id>.json として保存する。内容を確認してから
  * ingest-committee-minutes.ts で取り込むこと（AI生成物はローカルで確認してから投入する）。
@@ -24,6 +26,10 @@ import {
   type ParsedCommitteeSpeech,
   parseCommitteeMinutes,
 } from "@mirai-gikai/shared/transcript/committee-minutes";
+import {
+  type DiscussionExchange,
+  formatDiscussionExchanges,
+} from "@mirai-gikai/shared/transcript/discussion-exchanges";
 import {
   COMMITTEE_MINUTES_R8,
   type CommitteeMinutesSpec,
@@ -126,6 +132,70 @@ function buildSimplifyPrompt(
 
 ## 発言（[発言番号] 発言者：本文）
 ${formatSpeeches(speeches)}`;
+}
+
+/** 発言の多い議題（決算の総括など）は、載せるやり取りの上限を増やす */
+function maxExchanges(speechCount: number): number {
+  return speechCount >= 150 ? 12 : 6;
+}
+
+function buildExchangesPrompt(
+  spec: CommitteeMinutesSpec,
+  topic: GeneratedTopic,
+  speeches: { voiceNo: number; speakerLabel: string; simpleText: string }[]
+): string {
+  const max = maxExchanges(speeches.length);
+  return `安芸高田市議会「${spec.committeeName}」の議題「${topic.title}」の質疑から、市民向けページに載せる「主なやり取り」を、委員の質問と執行部の答弁のペアでまとめてください。JSONのみで出力してください。
+
+## 書き方
+- 1組＝委員の1つの論点の質問と、それへの答弁。同じ論点の再質問・追加の答弁は1組にまとめる
+- 多くても${max}組。市民の暮らしに関わる論点、金額・件数など具体的な答えが出た論点を優先する
+- question は問いの形（「〜はどうなっていますか」）、answer は結論を先に。それぞれ1〜2文・60字程度まで
+- 「です・ます」調。行政用語は日常の言葉にする（必要なら括弧で用語を残す）
+- asker / answerer は発言者の表記をそのまま使う（例: 「熊高委員」「稲田農林水産課長」）。複数が答えた場合は主に答えた1人
+- 委員が意見を述べただけで答弁がない発言、委員長の議事進行は入れない
+
+## 守ること
+- 発言に書かれていない事実・数値・評価を足さない。数値・固有名詞は発言どおり
+- 該当するやり取りがなければ { "exchanges": [] }
+
+## 出力形式
+{ "exchanges": [ { "asker": "…委員", "question": "…", "answerer": "…課長", "answer": "…" } ] }
+
+## 議題の概要
+${topic.summary}
+
+## 発言（[発言番号] 発言者：わかりやすく直した本文）
+${speeches.map((s) => `[${s.voiceNo}] ${s.speakerLabel}：${s.simpleText}`).join("\n")}`;
+}
+
+function toExchanges(parsed: unknown): DiscussionExchange[] {
+  const items = (parsed as { exchanges?: unknown })?.exchanges;
+  if (!Array.isArray(items)) throw new Error("exchanges がありません");
+  return items.flatMap((item) => {
+    const { asker, question, answerer, answer } = item as Record<
+      string,
+      unknown
+    >;
+    if (
+      typeof asker !== "string" ||
+      typeof question !== "string" ||
+      typeof answerer !== "string" ||
+      typeof answer !== "string"
+    ) {
+      return [];
+    }
+    // 保存形式（1行1発言）を崩さないよう改行は除く
+    const oneLine = (s: string) => s.replace(/\s*\n\s*/g, "").trim();
+    return [
+      {
+        asker: oneLine(asker),
+        question: oneLine(question),
+        answerer: oneLine(answerer),
+        answer: oneLine(answer),
+      },
+    ];
+  });
 }
 
 function toGeneratedTopics(parsed: unknown): {
@@ -273,18 +343,49 @@ async function generate(spec: CommitteeMinutesSpec, workDir: string) {
     );
   }
 
+  const generatedSpeeches = speeches.map((s) => ({
+    ...s,
+    simpleText: isProceduralSpeech(s)
+      ? ""
+      : s.text.length < SHORT_SPEECH_CHARS
+        ? s.text
+        : (simple.get(s.voiceNo) ?? ""),
+  }));
+
+  // 段階3: 議題ごとの「主なやり取り」（問と答のペア）。議題の順番ごとに保存して再開できるようにする
+  const exchangesPath = path.join(workDir, `${spec.id}.exchanges-v1.json`);
+  const exchanges =
+    readJson<Record<string, DiscussionExchange[]>>(exchangesPath) ?? {};
+  for (const [i, topic] of structure.topics.entries()) {
+    // 質疑がなかった議題（discussion_summary が null）は作らない
+    if (topic.discussion_summary == null || exchanges[i] !== undefined) {
+      continue;
+    }
+    const inRange = generatedSpeeches.filter(
+      (s) =>
+        s.voiceNo >= topic.start_voice_no &&
+        s.voiceNo <= topic.end_voice_no &&
+        s.simpleText.length > 0
+    );
+    if (inRange.length === 0) continue;
+    console.log(`  主なやり取りを生成中 議題${i + 1}（${inRange.length}発言）`);
+    exchanges[i] = toExchanges(
+      callClaude(buildExchangesPrompt(spec, topic, inRange))
+    );
+    writeJson(exchangesPath, exchanges);
+  }
+
   const meeting: GeneratedMeeting = {
     id: spec.id,
     summary: structure.summary,
-    topics: structure.topics,
-    speeches: speeches.map((s) => ({
-      ...s,
-      simpleText: isProceduralSpeech(s)
-        ? ""
-        : s.text.length < SHORT_SPEECH_CHARS
-          ? s.text
-          : (simple.get(s.voiceNo) ?? ""),
-    })),
+    // 主なやり取りが作れた議題は、段落の要約を問と答の形に置き換える
+    topics: structure.topics.map((topic, i) => {
+      const list = exchanges[i];
+      return list && list.length > 0
+        ? { ...topic, discussion_summary: formatDiscussionExchanges(list) }
+        : topic;
+    }),
+    speeches: generatedSpeeches,
     rawText,
   };
   writeJson(path.join(workDir, `${spec.id}.json`), meeting);

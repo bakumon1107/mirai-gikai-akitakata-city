@@ -16,6 +16,7 @@ import { buildPublicTranscriptSections } from "../../shared/utils/build-transcri
 import { getCommitteeTypeLabel } from "../../shared/utils/committee-type";
 import { formatJapaneseDate } from "../../shared/utils/format-japanese-date";
 import { normalizeSpeeches } from "../../shared/utils/normalize-speeches";
+import { TopicExchanges } from "./topic-exchanges";
 
 type Props = {
   meeting: CommitteeMeetingDetail;
@@ -110,6 +111,7 @@ export function MeetingDetailView({ meeting }: Props) {
                     {topic.summary}
                   </p>
                 )}
+                <TopicExchanges discussionSummary={topic.discussionSummary} />
                 {topic.speakers.length > 0 && (
                   <div className="mt-3 pl-9 flex items-start gap-1.5">
                     <Users className="mt-1 w-3.5 h-3.5 shrink-0 text-mirai-text-muted" />

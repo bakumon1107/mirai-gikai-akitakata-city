@@ -46,6 +46,10 @@
     "./transcript/committee-minutes": {
       "types": "./src/transcript/parse-committee-minutes.ts",
       "default": "./src/transcript/parse-committee-minutes.ts"
+    },
+    "./transcript/discussion-exchanges": {
+      "types": "./src/transcript/discussion-exchanges.ts",
+      "default": "./src/transcript/discussion-exchanges.ts"
     }
   },
   "peerDependencies": {

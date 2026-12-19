@@ -17,8 +17,8 @@ const _getCached = unstable_cache(
   async (id: string): Promise<GeneralQuestionDetail | null> => {
     return findPublishedGeneralQuestionById(id);
   },
-  // 原文（raw_text）の追加で戻り値のシェイプが変わったため v3 にバンプ
-  ["general-question-by-id-v3"],
+  // 論点ごとの原文（topics[].raw_question / raw_answer）を返すようにしたため v4 にバンプ
+  ["general-question-by-id-v4"],
   {
     revalidate: 600,
     tags: [CACHE_TAGS.GENERAL_QUESTIONS],

@@ -1,26 +1,26 @@
 import "server-only";
 import {
-  Baby,
-  Shield,
-  Heart,
-  Leaf,
-  Circle,
   ArrowRight,
-  Stethoscope,
+  Baby,
   Building2,
-  Trophy,
+  Circle,
   Globe,
+  Heart,
   Landmark,
+  Leaf,
+  Shield,
+  Stethoscope,
+  Trophy,
   Wifi,
 } from "lucide-react";
 import Link from "next/link";
 import { routes } from "@/lib/routes";
 import type { GeneralQuestion } from "../../shared/types";
-import { buildTopicGroups } from "../../shared/utils/build-topic-groups";
 import type {
   TopicEntry,
   TopicGroup,
 } from "../../shared/utils/build-topic-groups";
+import { buildTopicGroups } from "../../shared/utils/build-topic-groups";
 import { GeneralQuestionList } from "./general-question-list";
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {

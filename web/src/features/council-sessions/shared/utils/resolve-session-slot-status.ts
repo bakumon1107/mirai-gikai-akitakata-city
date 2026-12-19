@@ -59,6 +59,12 @@ function resolveSlotMonth(
     if (configuredMonths.includes(namedMonth)) return namedMonth;
   }
 
+  // 例: 3月定例会が2月中に開会する場合など、閉会月が通常開催月に含まれればその枠へ寄せる
+  if (session.end_date) {
+    const endMonth = Number(session.end_date.slice(5, 7));
+    if (configuredMonths.includes(endMonth)) return endMonth;
+  }
+
   return startMonth;
 }
 

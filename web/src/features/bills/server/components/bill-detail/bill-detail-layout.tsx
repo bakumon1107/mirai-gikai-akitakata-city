@@ -1,13 +1,18 @@
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
 import { Container } from "@/components/layouts/container";
+import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site.config";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
 import { InterviewLandingSection } from "@/features/interview-config/client/components/interview-landing-section";
 import { getInterviewConfig } from "@/features/interview-config/server/loaders/get-interview-config";
 import { BillInterviewOpinionsSection } from "@/features/interview-report/server/components/bill-interview-opinions-section";
 import { getPublicReportsByBillId } from "@/features/interview-report/server/loaders/get-public-reports-by-bill-id";
+import { routes } from "@/lib/routes";
 import { BillDetailClient } from "../../../client/components/bill-detail/bill-detail-client";
 import { BillDisclaimer } from "../../../client/components/bill-detail/bill-disclaimer";
 import { BillDiscussionSection } from "../../../client/components/bill-detail/bill-discussion-section";
+import { BillExplanationDisclosure } from "../../../client/components/bill-detail/bill-explanation-disclosure";
 import { BillStatusProgress } from "../../../client/components/bill-detail/bill-status-progress";
 import { FactionStanceCard } from "../../../client/components/bill-detail/faction-stance-card";
 import { MemberStanceCard } from "../../../client/components/bill-detail/member-stance-card";
@@ -16,6 +21,8 @@ import { resolveBillStanceGranularity } from "../../../shared/utils/bill-stance-
 import { BillShareButtons } from "../share/bill-share-buttons";
 import { BillContent } from "./bill-content";
 import { BillDetailHeader } from "./bill-detail-header";
+import { CompactBillDetailHeader } from "./compact-bill-detail-header";
+import { CompactBillHighlights } from "./compact-bill-highlights";
 
 interface BillDetailLayoutProps {
   bill: BillWithContent;
@@ -100,6 +107,37 @@ export async function BillDetailLayout({
       </div>
     </>
   );
+
+  if (siteConfig.billsConfig.detailStyle === "compact") {
+    return (
+      <Container className="pt-6 pb-10">
+        <BillDetailClient
+          bill={bill}
+          currentDifficulty={currentDifficulty}
+          hasInterviewConfig={interviewConfig != null}
+        >
+          <div className="flex flex-col gap-5">
+            <CompactBillDetailHeader bill={bill} />
+            <CompactBillHighlights bill={bill} />
+            {bill.bill_content?.content && (
+              <BillExplanationDisclosure>
+                <BillContent bill={bill} />
+              </BillExplanationDisclosure>
+            )}
+          </div>
+        </BillDetailClient>
+
+        {postContentSections}
+
+        <Button variant="outline" size="sm" asChild className="gap-1.5">
+          <Link href={routes.bills()}>
+            <ArrowLeft className="size-4" aria-hidden />
+            議案一覧に戻る
+          </Link>
+        </Button>
+      </Container>
+    );
+  }
 
   const isArchiveLayout = siteConfig.homeLayout === "archive";
 

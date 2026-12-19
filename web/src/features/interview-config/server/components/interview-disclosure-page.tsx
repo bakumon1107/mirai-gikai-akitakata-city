@@ -67,8 +67,8 @@ function StaticDisclosureSection() {
               <li>
                 <span className="font-bold">活用の範囲：</span>
                 回答内容は、
-                {siteConfig.managingParty
-                  ? `${siteConfig.managingParty}内における政策検討`
+                {managingParty
+                  ? `${managingParty}内における政策検討`
                   : "政策検討"}
                 、およびAIを用いた統計的分析に限定して活用いたします。
               </li>

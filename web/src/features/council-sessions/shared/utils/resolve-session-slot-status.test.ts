@@ -165,6 +165,21 @@ describe("resolveSessionSlots", () => {
     expect(slots[1].session?.id).toBe("s6-early");
   });
 
+  it("名称に月が無く2月に開会し3月に閉会する定例会は3月枠へ紐付けられる", () => {
+    const sessions = [
+      makeSession({
+        id: "s1-feb",
+        name: "令和8年 第1回定例会",
+        start_date: "2026-02-01",
+        end_date: "2026-03-18",
+      }),
+    ];
+    const slots = resolveSessionSlots(sessions, "2026-12-18", [3, 6, 9, 12]);
+    expect(slots.map((s) => s.month)).toEqual([3, 6, 9, 12]);
+    expect(slots[0].status).toBe("finished");
+    expect(slots[0].session?.id).toBe("s1-feb");
+  });
+
   it("通常開催月に含まれない定例会も帯に残し強調対象になる", () => {
     const sessions = [
       makeSession({

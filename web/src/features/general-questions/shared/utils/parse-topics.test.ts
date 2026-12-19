@@ -90,4 +90,19 @@ describe("parseGeneralQuestionTopics", () => {
     expect(parsed).toHaveLength(1);
     expect("block_summary" in parsed[0]).toBe(false);
   });
+
+  it("論点ごとの原文（raw_question / raw_answer）が文字列なら残し、それ以外は省略する", () => {
+    const parsed = parseGeneralQuestionTopics([
+      {
+        title: "原文あり",
+        raw_question: "質問の原文",
+        raw_answer: "答弁の原文",
+      },
+      { title: "原文なし", raw_question: 1, raw_answer: null },
+    ]);
+    expect(parsed[0].raw_question).toBe("質問の原文");
+    expect(parsed[0].raw_answer).toBe("答弁の原文");
+    expect("raw_question" in parsed[1]).toBe(false);
+    expect("raw_answer" in parsed[1]).toBe(false);
+  });
 });

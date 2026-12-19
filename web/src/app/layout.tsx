@@ -29,7 +29,6 @@ const zenMaruGothic = Zen_Maru_Gothic({
   weight: ["700"],
 });
 
-const isDev = process.env.NODE_ENV === "development";
 const ogImage = {
   url: "/ogp.jpg",
   width: 1200,

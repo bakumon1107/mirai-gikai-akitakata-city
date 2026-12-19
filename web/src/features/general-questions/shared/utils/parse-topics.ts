@@ -44,6 +44,13 @@ export function parseGeneralQuestionTopics(
     } else if (item.block_summary === null) {
       topic.block_summary = null;
     }
+    // 論点ごとの原文（原文タブをカード形式で出すのに使う）
+    if (typeof item.raw_question === "string") {
+      topic.raw_question = item.raw_question;
+    }
+    if (typeof item.raw_answer === "string") {
+      topic.raw_answer = item.raw_answer;
+    }
 
     result.push(topic);
   }

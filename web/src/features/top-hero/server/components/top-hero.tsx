@@ -9,8 +9,8 @@ import type {
 } from "@/features/press-conferences/shared/types";
 import { formatNextSessionPill } from "../../shared/utils/format-hero-date";
 import {
-  type HeroFeatureFlags,
   buildClosedHeroCopy,
+  type HeroFeatureFlags,
   resolveClosedHeroFeature,
 } from "../../shared/utils/resolve-hero-feature";
 import type { InSessionCounts } from "../loaders/load-top-hero-data";
@@ -103,7 +103,7 @@ export function TopHero({
       <div
         className={
           hasRightCard
-            ? "grid gap-8 pc:grid-cols-2 pc:items-center pc:gap-10"
+            ? "grid gap-8 pc:grid-cols-[minmax(0,1fr)_minmax(0,400px)] pc:items-center pc:gap-10"
             : "flex flex-col gap-4 max-w-2xl"
         }
       >

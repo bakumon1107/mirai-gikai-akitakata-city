@@ -163,9 +163,10 @@ export const siteConfig = {
     generalQuestions: true as boolean,
     /**
      * 委員会議事録アーカイブ
-     * 目標値は true。committee_meetings のデータ投入が済むまで false。
+     * データは packages/seed/akitakata/ingest-committee-minutes.ts で投入する
+     * （本番は移行SQL適用後に投入すること）。
      */
-    committeeMinutes: false as boolean,
+    committeeMinutes: true as boolean,
     /** 首長記者会見アーカイブ */
     pressConferences: true as boolean,
     /**
@@ -209,6 +210,13 @@ export const siteConfig = {
      */
     /* 目標値は "member"。bill_member_stances のデータ投入が済むまで "none"。 */
     stanceGranularity: "none" as "faction" | "member" | "none",
+    /**
+     * 議案詳細のレイアウト
+     * - "standard": AI解説の全文をそのまま表示（既定）
+     * - "compact": 概要・進行を1枚のカードにまとめ、「暮らしへの主なポイント」
+     *   「議会での主な論点」を並べる。解説の全文は折りたたんで表示する
+     */
+    detailStyle: "compact" as "standard" | "compact",
   },
   /**
    * 一般質問（features.generalQuestions: true）の補助設定

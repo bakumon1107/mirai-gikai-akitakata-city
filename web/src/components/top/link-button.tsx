@@ -26,7 +26,8 @@ export function LinkButton({
     <Button
       asChild
       variant="outline"
-      className="w-fit rounded-full px-6 py-3 h-auto"
+      // 長い文言でもスマホ幅からはみ出さないよう、幅を親に収めて折り返す
+      className="w-fit max-w-full rounded-full px-6 py-3 h-auto whitespace-normal"
     >
       <a href={href} target={target} rel={rel}>
         <Image
@@ -36,7 +37,7 @@ export function LinkButton({
           height={icon.height}
           className="flex-shrink-0"
         />
-        <span className="text-[15px] font-bold">{children}</span>
+        <span className="min-w-0 text-[15px] font-bold">{children}</span>
         <Image
           src="/icons/arrow-right.svg"
           alt=""

@@ -1,45 +1,48 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
 import {
+  ChevronDown,
   FileText,
   MessageSquare,
   Mic,
-  ChevronDown,
   Search,
+  Users,
 } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { siteConfig } from "@/config/site.config";
 import { routes } from "@/lib/routes";
+import { formatJapaneseDatePlain } from "@/lib/utils/format-japanese-date";
 import type {
+  BillSearchResult,
+  CommitteeSearchResult,
+  PressConferenceSearchResult,
+  QuestionSearchResult,
   SearchResults,
   SearchTab,
-  BillSearchResult,
-  QuestionSearchResult,
-  PressConferenceSearchResult,
 } from "../../shared/types/search-types";
+
+const PRESS_LABEL = `${siteConfig.executiveTitle}会見`;
 
 const TAB_LABELS: Record<SearchTab, string> = {
   all: "すべて",
   bills: "議案",
   questions: "一般質問",
-  press: "記者会見",
+  committees: "委員会",
+  press: PRESS_LABEL,
 };
 
-const SECTION_LIMIT = 3;
-
-function formatDate(iso: string): string {
-  const d = new Date(iso);
-  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
-}
+const isArchiveLayout = siteConfig.homeLayout === "archive";
+const SECTION_LIMIT = isArchiveLayout ? 4 : 3;
+const RESULT_CARD_CLASS = isArchiveLayout
+  ? "flex h-full flex-col border border-mirai-border rounded-xl p-4 bg-white hover:bg-archive-surface-tint transition-colors"
+  : "block border border-mirai-border rounded-lg p-4 bg-white hover:bg-mirai-surface transition-colors";
 
 function BillCard({ bill }: { bill: BillSearchResult }) {
   return (
-    <Link
-      href={routes.billDetail(bill.id)}
-      className="block border border-mirai-border rounded-lg p-4 bg-white hover:bg-mirai-surface transition-colors"
-    >
+    <Link href={routes.billDetail(bill.id)} className={RESULT_CARD_CLASS}>
       <div className="flex items-center gap-2 mb-1">
         <FileText className="size-4 text-mirai-text-muted shrink-0" />
         <span className="text-xs text-mirai-text-muted">
@@ -69,7 +72,7 @@ function QuestionCard({ question }: { question: QuestionSearchResult }) {
   return (
     <Link
       href={routes.questionDetail(question.id)}
-      className="block border border-mirai-border rounded-lg p-4 bg-white hover:bg-mirai-surface transition-colors"
+      className={RESULT_CARD_CLASS}
     >
       <div className="flex items-center gap-2 mb-1">
         <MessageSquare className="size-4 text-mirai-text-muted shrink-0" />
@@ -97,21 +100,63 @@ function QuestionCard({ question }: { question: QuestionSearchResult }) {
   );
 }
 
+function CommitteeCard({ committee }: { committee: CommitteeSearchResult }) {
+  return (
+    <Link
+      href={routes.committeeMeeting(committee.committeeSlug, committee.id)}
+      className={RESULT_CARD_CLASS}
+    >
+      <div className="flex items-center gap-2 mb-1">
+        <Users className="size-4 text-mirai-text-muted shrink-0" />
+        <span className="text-xs text-mirai-text-muted">
+          委員会 · {committee.committeeName}
+        </span>
+      </div>
+      <p className="font-medium text-mirai-text text-sm leading-snug mb-2">
+        {committee.title}
+      </p>
+      {committee.summary && (
+        <p className="text-xs text-mirai-text-secondary line-clamp-2 mb-2">
+          {committee.summary}
+        </p>
+      )}
+      {committee.matchedTopics.length > 0 && (
+        <div className="flex flex-wrap gap-1">
+          {committee.matchedTopics.slice(0, 3).map((topic) => (
+            <Badge key={topic} variant="muted" className="text-xs">
+              {topic}
+            </Badge>
+          ))}
+        </div>
+      )}
+    </Link>
+  );
+}
+
 function PressConferenceCard({ pc }: { pc: PressConferenceSearchResult }) {
   return (
     <Link
       href={routes.pressConferenceDetail(pc.slug)}
-      className="block border border-mirai-border rounded-lg p-4 bg-white hover:bg-mirai-surface transition-colors"
+      className={RESULT_CARD_CLASS}
     >
       <div className="flex items-center gap-2 mb-1">
         <Mic className="size-4 text-mirai-text-muted shrink-0" />
         <span className="text-xs text-mirai-text-muted">
-          記者会見 · {formatDate(pc.heldAt)}
+          {PRESS_LABEL} · {formatJapaneseDatePlain(pc.heldAt)}
         </span>
       </div>
-      <p className="font-medium text-mirai-text text-sm leading-snug">
+      <p className="font-medium text-mirai-text text-sm leading-snug mb-2">
         {pc.title}
       </p>
+      {pc.matchedItems.length > 0 && (
+        <div className="flex flex-wrap gap-1">
+          {pc.matchedItems.slice(0, 3).map((item) => (
+            <Badge key={item} variant="muted" className="text-xs">
+              {item}
+            </Badge>
+          ))}
+        </div>
+      )}
     </Link>
   );
 }
@@ -137,7 +182,11 @@ function ResultSection<T>({
           {items.length}件
         </span>
       </h2>
-      <div className="flex flex-col gap-3">
+      <div
+        className={
+          isArchiveLayout ? "grid gap-3 pc:grid-cols-2" : "flex flex-col gap-3"
+        }
+      >
         {visible.map((item, i) => renderCard(item, i))}
       </div>
       {remaining > 0 && !expanded && (
@@ -172,8 +221,14 @@ export function SearchResultTabs({ query, results }: Props) {
     );
   }
 
-  const { bills, questions, pressConferences } = results;
-  const totalCount = bills.length + questions.length + pressConferences.length;
+  const { bills, questions, committees } = results;
+  // 旧シェイプの結果でも落ちないよう補完する
+  const pressConferences = results.pressConferences ?? [];
+  const totalCount =
+    bills.length +
+    questions.length +
+    committees.length +
+    pressConferences.length;
 
   if (totalCount === 0) {
     return (
@@ -188,9 +243,18 @@ export function SearchResultTabs({ query, results }: Props) {
 
   const tabs: { key: SearchTab; count: number }[] = [
     { key: "all", count: totalCount },
-    { key: "bills", count: bills.length },
-    { key: "questions", count: questions.length },
-    { key: "press", count: pressConferences.length },
+    ...(siteConfig.features.bills
+      ? [{ key: "bills" as const, count: bills.length }]
+      : []),
+    ...(siteConfig.features.generalQuestions
+      ? [{ key: "questions" as const, count: questions.length }]
+      : []),
+    ...(siteConfig.features.committeeMinutes
+      ? [{ key: "committees" as const, count: committees.length }]
+      : []),
+    ...(siteConfig.features.pressConferences
+      ? [{ key: "press" as const, count: pressConferences.length }]
+      : []),
   ];
 
   return (
@@ -231,22 +295,37 @@ export function SearchResultTabs({ query, results }: Props) {
           <ResultSection
             title="議案"
             items={bills}
-            renderCard={(bill, i) => <BillCard key={i} bill={bill} />}
+            renderCard={(bill) => <BillCard key={bill.id} bill={bill} />}
           />
         )}
         {(tab === "all" || tab === "questions") && questions.length > 0 && (
           <ResultSection
             title="一般質問"
             items={questions}
-            renderCard={(q, i) => <QuestionCard key={i} question={q} />}
+            renderCard={(q) => <QuestionCard key={q.id} question={q} />}
+          />
+        )}
+        {(tab === "all" || tab === "committees") && committees.length > 0 && (
+          <ResultSection
+            title="委員会"
+            items={committees}
+            renderCard={(c) => <CommitteeCard key={c.id} committee={c} />}
           />
         )}
         {(tab === "all" || tab === "press") && pressConferences.length > 0 && (
           <ResultSection
-            title="記者会見"
+            title={PRESS_LABEL}
             items={pressConferences}
-            renderCard={(pc, i) => <PressConferenceCard key={i} pc={pc} />}
+            renderCard={(pc) => <PressConferenceCard key={pc.id} pc={pc} />}
           />
+        )}
+        {((tab === "bills" && bills.length === 0) ||
+          (tab === "questions" && questions.length === 0) ||
+          (tab === "committees" && committees.length === 0) ||
+          (tab === "press" && pressConferences.length === 0)) && (
+          <p className="text-center py-10 text-sm text-mirai-text-muted">
+            {TAB_LABELS[tab]}に一致する結果はありませんでした。
+          </p>
         )}
       </div>
     </div>

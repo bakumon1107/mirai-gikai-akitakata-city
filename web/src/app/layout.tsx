@@ -1,7 +1,8 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import { Lexend_Giga, Noto_Sans_JP } from "next/font/google";
+import { Lexend_Giga, Noto_Sans_JP, Zen_Maru_Gothic } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
+import { brandColors } from "@/config/brand";
 import { siteConfig } from "@/config/site.config";
 import type { ReactNode } from "react";
 import { env } from "@/lib/env";
@@ -16,6 +17,16 @@ const lexendGiga = Lexend_Giga({
   variable: "--font-lexend-giga",
   subsets: ["latin"],
   weight: ["400", "500", "700", "800", "900"],
+});
+
+/**
+ * 見出し用の丸ゴシック（homeLayout: "archive" の見出し・数字チップ・テーマ漢字用）。
+ * weight は 700 のみ。本文には使わず、.font-rounded を付けた見出し等に限定する。
+ */
+const zenMaruGothic = Zen_Maru_Gothic({
+  variable: "--font-zen-maru-gothic",
+  subsets: ["latin"],
+  weight: ["700"],
 });
 
 const ogImage = {
@@ -67,7 +78,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  themeColor: "#2aa693",
+  /** globals.css の --primary と揃えること（FORK_GUIDELINES 4. カラーテーマの変更） */
+  themeColor: "#a495d6",
 };
 
 export default function RootLayout({
@@ -78,9 +90,9 @@ export default function RootLayout({
   return (
     <html lang="ja">
       <body
-        className={`${notoSansJP.variable} ${lexendGiga.variable} font-sans antialiased bg-mirai-surface-light`}
+        className={`${notoSansJP.variable} ${lexendGiga.variable} ${zenMaruGothic.variable} font-sans antialiased bg-mirai-surface-light`}
       >
-        <NextTopLoader showSpinner={false} color="#2aa693" />
+        <NextTopLoader showSpinner={false} color={brandColors.primary} />
         {children}
       </body>
     </html>

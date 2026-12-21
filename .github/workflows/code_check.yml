@@ -1,10 +1,11 @@
 name: Code Check
 
+# 安芸高田市版は akitakata/develop が開発ブランチ
 on:
   push:
-    branches: [akitakata/develop, kawasaki/develop]
+    branches: [akitakata/develop]
   pull_request:
-    branches: [akitakata/develop, kawasaki/develop]
+    branches: [akitakata/develop]
 
 jobs:
   lint-and-typecheck:

@@ -11,6 +11,17 @@ export function createAdminClient() {
 }
 
 const TABLES_TO_CLEAR = [
+  // 議事録ベース・議員のアーカイブ（子テーブルから先に消す）
+  "member_report_feeds",
+  "bill_discussions",
+  "bill_member_stances",
+  "press_conference_turns",
+  "press_conference_items",
+  "press_conferences",
+  "committee_meeting_topics",
+  "committee_meetings",
+  "general_questions",
+  "council_members",
   "interview_report",
   "interview_messages",
   "interview_sessions",

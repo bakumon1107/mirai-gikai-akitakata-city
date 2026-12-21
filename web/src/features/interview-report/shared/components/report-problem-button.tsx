@@ -1,15 +1,15 @@
 import Image from "next/image";
-import { siteConfig } from "@/config/site.config";
+import { EXTERNAL_LINKS } from "@/config/external-links";
 
 export function ReportProblemButton() {
-  // 報告フォームURLが未設定の場合は導線ごと非表示にする
-  if (!siteConfig.externalLinks.report) {
+  // 報告フォームが未設定の場合は表示しない（本家フォームへの誤誘導を防ぐ）
+  if (!EXTERNAL_LINKS.REPORT) {
     return null;
   }
 
   return (
     <a
-      href={siteConfig.externalLinks.report}
+      href={EXTERNAL_LINKS.REPORT}
       target="_blank"
       rel="noopener noreferrer"
       className="flex items-center justify-center gap-1.5 py-2 text-base font-bold"

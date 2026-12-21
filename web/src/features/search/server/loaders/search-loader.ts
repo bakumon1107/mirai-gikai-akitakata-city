@@ -1,21 +1,25 @@
 import "server-only";
+import { siteConfig } from "@/config/site.config";
+import type { SearchResults } from "../../shared/types/search-types";
 import {
   searchBills,
+  searchCommittees,
   searchGeneralQuestions,
   searchPressConferences,
 } from "../repositories/search-repository";
-import type { SearchResults } from "../../shared/types/search-types";
 
 export async function loadSearchResults(query: string): Promise<SearchResults> {
-  if (!query.trim()) {
-    return { bills: [], questions: [], pressConferences: [] };
-  }
-
-  const [bills, questions, pressConferences] = await Promise.all([
-    searchBills(query),
-    searchGeneralQuestions(query),
-    searchPressConferences(query),
+  const [bills, questions, committees, pressConferences] = await Promise.all([
+    siteConfig.features.bills ? searchBills(query) : Promise.resolve([]),
+    siteConfig.features.generalQuestions
+      ? searchGeneralQuestions(query)
+      : Promise.resolve([]),
+    siteConfig.features.committeeMinutes
+      ? searchCommittees(query)
+      : Promise.resolve([]),
+    siteConfig.features.pressConferences
+      ? searchPressConferences(query)
+      : Promise.resolve([]),
   ]);
-
-  return { bills, questions, pressConferences };
+  return { bills, questions, committees, pressConferences };
 }

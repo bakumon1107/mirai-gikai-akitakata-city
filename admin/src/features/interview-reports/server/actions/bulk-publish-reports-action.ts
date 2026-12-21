@@ -55,7 +55,7 @@ export async function bulkPublishReportsAction(
 
     const updatedCount = data ?? 0;
 
-    revalidateTag("public-interview-reports");
+    revalidateTag("public-interview-reports", "max");
 
     return { success: true, updatedCount };
   } catch (error) {

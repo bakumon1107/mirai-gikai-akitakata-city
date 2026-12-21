@@ -42,6 +42,14 @@
     "./transcript/unwrap": {
       "types": "./src/transcript/unwrap-transcript.ts",
       "default": "./src/transcript/unwrap-transcript.ts"
+    },
+    "./transcript/committee-minutes": {
+      "types": "./src/transcript/parse-committee-minutes.ts",
+      "default": "./src/transcript/parse-committee-minutes.ts"
+    },
+    "./transcript/discussion-exchanges": {
+      "types": "./src/transcript/discussion-exchanges.ts",
+      "default": "./src/transcript/discussion-exchanges.ts"
     }
   },
   "peerDependencies": {
@@ -49,7 +57,7 @@
   },
   "devDependencies": {
     "typescript": "~5.8.0",
-    "vitest": "^3.2.7",
+    "vitest": "^4.1.12",
     "zod": "^4.1.12"
   }
 }

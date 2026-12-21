@@ -2,6 +2,7 @@ type PreviewItem = {
   path: string;
   label: string;
   description: string;
+  external?: boolean;
 };
 
 type PreviewGroup = {
@@ -9,7 +10,22 @@ type PreviewGroup = {
   items: PreviewItem[];
 };
 
+export const TOP_SIMULATOR_URL =
+  "https://bakumon-mirai.github.io/local-mirai-gikai-sim/";
+
 export const previewRegistry: PreviewGroup[] = [
+  {
+    name: "Top Layout & Parts",
+    items: [
+      {
+        path: TOP_SIMULATOR_URL,
+        label: "トップ構成・パーツ選択シミュレーター（外部サイト）",
+        description:
+          "bills / archive 型の切替と各パーツ ON/OFF をブラウザ上で確認し、siteConfig 設定や共有 URL を生成できます",
+        external: true,
+      },
+    ],
+  },
   {
     name: "UI Primitives",
     items: [
@@ -26,12 +42,12 @@ export const previewRegistry: PreviewGroup[] = [
       {
         path: "/dev/features/bills/bill-card",
         label: "BillCard",
-        description: "法案カードコンポーネント",
+        description: "議案カードコンポーネント",
       },
       {
         path: "/dev/features/bills/bill-status-badge",
         label: "BillStatusBadge",
-        description: "法案ステータスバッジ全バリアント",
+        description: "議案ステータスバッジ全バリアント",
       },
     ],
   },

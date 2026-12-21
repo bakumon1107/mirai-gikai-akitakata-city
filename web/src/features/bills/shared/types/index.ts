@@ -52,6 +52,45 @@ export type FactionStance = {
   };
 };
 
+export type MemberStance = {
+  id: string;
+  stance: StanceTypeEnum;
+  comment: string | null;
+  member: {
+    id: string;
+    slug: string;
+    name: string;
+    factionName: string | null;
+    district: string | null;
+  };
+};
+
+/**
+ * 議案に対する本会議での質疑（質疑ペア形式）。
+ * 議員ごとに質問要約・答弁要約を1件にまとめ、原文は「（追加）」区切りで再質問を含む。
+ */
+export type BillDiscussionItem = {
+  id: string;
+  /** 定例会の何日目の質疑か */
+  sessionDay: number;
+  questionerName: string;
+  /** 議席番号（例: "3"）。不明なら null */
+  questionerNumber: string | null;
+  questionerParty: string | null;
+  /** 議員ページへのリンク用（議員データ未投入なら null） */
+  memberSlug: string | null;
+  questionSummary: string | null;
+  questionRaw: string | null;
+  answererRole: string | null;
+  answererName: string | null;
+  answerSummary: string | null;
+  answerRaw: string | null;
+  /** 質問と答弁の往復回数 */
+  exchangeCount: number;
+};
+
+export type BillStanceGranularity = "faction" | "member" | "none";
+
 export type BillWithStance = Bill & {
   faction_stances?: FactionStance[];
 };
@@ -70,6 +109,8 @@ export type FeaturedTag = {
 export type BillWithContent = Bill & {
   bill_content?: BillContent;
   faction_stances?: FactionStance[];
+  member_stances?: MemberStance[];
+  discussions?: BillDiscussionItem[];
   committee_id: string | null;
   tags: BillTag[];
   featured_tag?: FeaturedTag;

@@ -126,10 +126,10 @@ pnpm typecheck
 
 ```bash
 # メインリポジトリのルートで実行
-git worktree add ../mirai-gikai-kawasaki-worktree/<branch-name> -b <branch-name>
-mkdir -p ../mirai-gikai-kawasaki-worktree/<branch-name>/.claude
-cp .claude/settings.local.json ../mirai-gikai-kawasaki-worktree/<branch-name>/.claude/
-cp .env ../mirai-gikai-kawasaki-worktree/<branch-name>/
+git worktree add ../mirai-gikai-akitakata-worktree/<branch-name> -b <branch-name>
+mkdir -p ../mirai-gikai-akitakata-worktree/<branch-name>/.claude
+cp .claude/settings.local.json ../mirai-gikai-akitakata-worktree/<branch-name>/.claude/
+cp .env ../mirai-gikai-akitakata-worktree/<branch-name>/
 ```
 
 - ブランチ名は `chore/codify-<変更内容の要約>` とする（例: `chore/codify-add-pr-step`）
@@ -138,7 +138,7 @@ cp .env ../mirai-gikai-kawasaki-worktree/<branch-name>/
 #### 7b. コミットとpush
 
 ```bash
-cd ../mirai-gikai-kawasaki-worktree/<branch-name>
+cd ../mirai-gikai-akitakata-worktree/<branch-name>
 git add <変更ファイル>
 git commit -m "<コミットメッセージ>"
 git push -u origin <branch-name>
@@ -147,7 +147,7 @@ git push -u origin <branch-name>
 #### 7c. PR作成
 
 ```bash
-gh pr create --title "<タイトル>" --body "<本文>"
+gh pr create --base akitakata/develop --title "<タイトル>" --body "<本文>"
 ```
 
 - PR本文には「仕組み化サマリ」（ステップ5の出力）を含める
@@ -156,5 +156,5 @@ gh pr create --title "<タイトル>" --body "<本文>"
 #### 7d. worktreeクリーンアップ
 
 ```bash
-git worktree remove ../mirai-gikai-kawasaki-worktree/<branch-name>
+git worktree remove ../mirai-gikai-akitakata-worktree/<branch-name>
 ```

@@ -3,11 +3,14 @@
  */
 export const CACHE_TAGS = {
   BILLS: "bills",
+  BILL_DISCUSSIONS: "bill-discussions",
+  COMMITTEE_MINUTES: "committee-minutes",
   COUNCIL_SESSIONS: "council-sessions",
   DIET_SESSIONS: "diet-sessions",
-  INTERVIEW_CONFIGS: "interview-configs",
   GENERAL_QUESTIONS: "general-questions",
-  BILL_DISCUSSIONS: "bill-discussions",
+  INTERVIEW_CONFIGS: "interview-configs",
+  MEMBERS: "members",
+  PRESS_CONFERENCES: "press-conferences",
 } as const;
 
 export type CacheTag = (typeof CACHE_TAGS)[keyof typeof CACHE_TAGS];

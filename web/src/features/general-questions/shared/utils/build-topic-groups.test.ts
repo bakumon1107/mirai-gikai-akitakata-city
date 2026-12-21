@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { assignCategory, buildTopicGroups } from "./build-topic-groups";
 import type { GeneralQuestion } from "../types";
+import { assignCategory, buildTopicGroups } from "./build-topic-groups";
 
 describe("assignCategory", () => {
   it("保育所 → 子育て・教育", () => {
@@ -49,7 +49,7 @@ const mockQuestion: GeneralQuestion = {
       answerer_name: "松本雅彦",
     },
   ],
-  raw_text: null,
+  question_type: "general",
   source_url: null,
   publish_status: "published",
   created_at: "2026-04-01T00:00:00Z",
@@ -105,7 +105,7 @@ describe("buildTopicGroups", () => {
           answerer_name: "田中次郎",
         },
       ],
-      raw_text: null,
+      question_type: "general",
       source_url: null,
       publish_status: "published",
       created_at: "2026-04-01T00:00:00Z",

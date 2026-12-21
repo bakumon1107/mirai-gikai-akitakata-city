@@ -248,7 +248,7 @@ async function runPhase3Steps(
     })),
     billTitle,
     flatOpinions.length,
-    phaseData.sessions_count ?? 0,
+    phaseData.sessions_count!,
     model
   );
 

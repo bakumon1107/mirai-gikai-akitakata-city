@@ -1,47 +1,47 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useState } from "react";
-import type React from "react";
 import { Button } from "@/components/ui/button";
-import { QuestionChatView } from "./question-chat-view";
-import type { GeneralQuestionTopic } from "../../shared/types";
 
 interface QuestionViewToggleProps {
-  topics: GeneralQuestionTopic[];
-  rawTranscriptSlot?: React.ReactNode;
+  summarySlot: ReactNode;
+  rawTranscriptSlot?: ReactNode;
 }
 
+/**
+ * 一般質問詳細の「要約」と「詳しく（原文）」の切り替え。
+ * 原文が無い場合は切り替えボタンを出さず要約のみ表示する。
+ */
 export function QuestionViewToggle({
-  topics,
+  summarySlot,
   rawTranscriptSlot,
 }: QuestionViewToggleProps) {
   const [mode, setMode] = useState<"summary" | "raw">("summary");
 
+  if (!rawTranscriptSlot) return <>{summarySlot}</>;
+
   return (
     <div>
-      <div className="flex gap-2 mb-6">
+      <div className="mb-6 flex gap-2">
         <Button
+          type="button"
           variant={mode === "summary" ? "default" : "outline"}
           size="sm"
           onClick={() => setMode("summary")}
         >
           要約
         </Button>
-        {rawTranscriptSlot && (
-          <Button
-            variant={mode === "raw" ? "default" : "outline"}
-            size="sm"
-            onClick={() => setMode("raw")}
-          >
-            詳しく（原文）
-          </Button>
-        )}
+        <Button
+          type="button"
+          variant={mode === "raw" ? "default" : "outline"}
+          size="sm"
+          onClick={() => setMode("raw")}
+        >
+          詳しく（原文）
+        </Button>
       </div>
-      {mode === "summary" ? (
-        <QuestionChatView topics={topics} />
-      ) : (
-        rawTranscriptSlot
-      )}
+      {mode === "summary" ? summarySlot : rawTranscriptSlot}
     </div>
   );
 }

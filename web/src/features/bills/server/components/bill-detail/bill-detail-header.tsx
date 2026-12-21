@@ -3,9 +3,11 @@ import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { siteConfig } from "@/config/site.config";
 import { getInterviewLPLink } from "@/features/interview-config/shared/utils/interview-links";
 import { routes } from "@/lib/routes";
-import { formatDateJST } from "@/lib/utils/date";
+import { cn } from "@/lib/utils";
+import { formatDateWithDots } from "@/lib/utils/date";
 import { BillDetailShareButton } from "../../../client/components/bill-detail/bill-detail-share-button";
 import { BillStatusBadge } from "../../../client/components/bill-list/bill-status-badge";
 import { BillTag } from "../../../client/components/bill-list/bill-tag";
@@ -29,8 +31,17 @@ export async function BillDetailHeader({
 
   const { shareUrl, shareMessage, thumbnailUrl } = await getBillShareData(bill);
 
+  const isArchiveLayout = siteConfig.homeLayout === "archive";
+
   return (
-    <div className="mb-8 bg-white rounded-b-4xl">
+    <div
+      className={cn(
+        "mb-8 bg-white",
+        isArchiveLayout
+          ? "rounded-[28px] overflow-hidden pc:px-4"
+          : "rounded-b-4xl"
+      )}
+    >
       {bill.thumbnail_url ? (
         <div className="relative w-full h-72 md:h-80">
           <Image
@@ -43,7 +54,7 @@ export async function BillDetailHeader({
           />
         </div>
       ) : (
-        <div className="w-full h-20 bg-white-100" />
+        !isArchiveLayout && <div className="w-full h-20 bg-white-100" />
       )}
 
       <div className="px-4 pt-8 mb-3">
@@ -59,7 +70,7 @@ export async function BillDetailHeader({
           <BillStatusBadge status={bill.status} className="w-fit" />
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             {bill.published_at && (
-              <time>{formatDateJST(bill.published_at)} 提出</time>
+              <time>{formatDateWithDots(bill.published_at)} 提出</time>
             )}
           </div>
         </div>

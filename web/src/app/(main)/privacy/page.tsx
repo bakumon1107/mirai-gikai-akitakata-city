@@ -13,6 +13,13 @@ export const metadata: Metadata = {
   description: `${siteConfig.siteName}のプライバシーポリシー`,
 };
 
+/**
+ * 本文中で繰り返し使う定義語。
+ * 第1条で「以下『○○AIインタビュー機能』といいます。」と定義し、以降はこれを参照する。
+ * サービス名はfork先ごとに変わるため、文言を直書きしない。
+ */
+const interviewFeatureName = `${siteConfig.siteName}AIインタビュー機能`;
+
 export default function PrivacyPage() {
   return (
     <LegalPageLayout
@@ -34,7 +41,7 @@ export default function PrivacyPage() {
             items={[
               "氏名、年齢、性別、住所、電話番号、職業、メールアドレス",
               "個人ごとに割り当てられたIDやパスワード、その他識別可能な記号",
-              "当組織の提供するサービスであるみらい議会におけるAIインタビュー機能（以下「みらい議会AIインタビュー機能」といいます。）を通じて取得される対話ログ、音声データ、および行動履歴",
+              `当組織の提供するサービスである${siteConfig.siteName}におけるAIインタビュー機能（以下「${interviewFeatureName}」といいます。）を通じて取得される対話ログ、音声データ、および行動履歴`,
               "他の情報と容易に照合することができ、それにより特定の個人を識別できることとなるもの",
             ]}
           />
@@ -50,14 +57,16 @@ export default function PrivacyPage() {
               "ユーザーが利用する当組織のサービス（以下「当組織サービス」といいます。）の運営およびそれに伴うユーザーとのやりとり・情報提供",
               "当組織サービスの安全な運営に必要な不正対策",
               "当組織サービスの改善・新規開発",
+              // 政党が運営主体の場合のみ政策立案を利用目的に含める
+              ...(siteConfig.managingParty ? ["当組織における政策立案"] : []),
               "当組織サービスに係る情報提供",
-              "いただいたご意見の分析および政策検討への活用",
               "上記の各利用目的に必要な各種調査・分析",
               "「3. 第三者への情報提供について」に定める場合における第三者への開示・提供",
             ]}
           />
           <LegalParagraph>
-            なお、みらい議会AIインタビュー機能を通じて当組織が取得した回答内容については、当組織は、以下の通り取り扱います。
+            なお、{interviewFeatureName}
+            を通じて当組織が取得した回答内容については、当組織は、以下の通り取り扱います。
           </LegalParagraph>
           <LegalList
             items={[
@@ -74,7 +83,7 @@ export default function PrivacyPage() {
           </LegalParagraph>
           <LegalList
             items={[
-              "「2. 個人情報の収集方法と使用範囲」に定めるみらい議会AIインタビュー機能を通じて当組織が取得した回答内容の公開",
+              `「2. 個人情報の収集方法と使用範囲」に定める${interviewFeatureName}を通じて当組織が取得した回答内容の公開`,
               "利用者本人の同意がある場合",
               "統計的なデータなど、個人を特定できない状態で提供する場合",
               "法令に基づく開示請求（裁判所・警察等）があった場合",
@@ -99,9 +108,11 @@ export default function PrivacyPage() {
 
         <section className="space-y-4">
           <LegalSectionTitle>6. 保管期間と廃棄</LegalSectionTitle>
+          {/* 政治資金規正法は政党に適用される法令のため、政党運営時のみ言及する */}
           <LegalParagraph>
-            取得した個人情報および対話ログは、「2.
-            個人情報の収集方法と使用範囲」に定める利用目的の達成に必要な期間に限り保管し、保管の必要がなくなった後は適切な方法で廃棄・削除します。ただし、法令により保存期間が定められている情報については、当該期間が経過するまで保管します。
+            {siteConfig.managingParty
+              ? "取得した個人情報および対話ログは、法令（政治資金規正法等）に基づき必要な期間（原則7年間）保管した後、適切な方法で廃棄・削除します。"
+              : "取得した個人情報および対話ログは、利用目的の達成に必要な期間および法令で保管が求められる期間に限り保管し、その後は適切な方法で廃棄・削除します。"}
           </LegalParagraph>
         </section>
 
@@ -115,7 +126,8 @@ export default function PrivacyPage() {
         <section className="space-y-4">
           <LegalSectionTitle>8. お問い合わせ窓口</LegalSectionTitle>
           <LegalParagraph>
-            個人情報の確認・修正・削除、またはみらい議会AIインタビュー機能の回答公開に関する取り消し等のご相談は、下記までご連絡ください。
+            個人情報の確認・修正・削除、または{interviewFeatureName}
+            の回答公開に関する取り消し等のご相談は、下記までご連絡ください。
           </LegalParagraph>
           <LegalParagraph>お問い合わせ窓口</LegalParagraph>
           <LegalParagraph>

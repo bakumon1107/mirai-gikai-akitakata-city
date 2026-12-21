@@ -13,6 +13,7 @@ export const routes = {
   privacy: () => "/privacy" as const,
 
   // ── 議案 ──────────────────────────────────────────
+  bills: () => "/bills" as const,
   billDetail: (billId: string) => `/bills/${billId}` as const,
   billOpinions: (billId: string) => `/bills/${billId}/opinions` as const,
 
@@ -42,22 +43,39 @@ export const routes = {
   sessionBills: (slug: string) => `/sessions/${slug}/bills` as const,
   sessionQuestions: (slug: string) => `/sessions/${slug}/questions` as const,
 
-  // ── 一般質問 ──────────────────────────────────────
+  // ── 一般質問・代表質問 ──────────────────────────────
   questions: () => "/questions" as const,
+  /** 質問が公開されている最新会期の一般質問一覧へリダイレクトする */
+  questionsLatest: () => "/questions/latest" as const,
   questionDetail: (id: string) => `/questions/${id}` as const,
 
-  // ── 市長記者会見 ──────────────────────────────────
+  // ── 委員会議事録 ────────────────────────────────────
+  committees: () => "/committees" as const,
+  committeeDetail: (slug: string) => `/committees/${slug}` as const,
+  committeeMeeting: (slug: string, meetingId: string) =>
+    `/committees/${slug}/${meetingId}` as const,
+  committeeMeetingTranscript: (slug: string, meetingId: string) =>
+    `/committees/${slug}/${meetingId}/transcript` as const,
+
+  // ── 首長記者会見 ────────────────────────────────────
   pressConferences: () => "/press-conferences" as const,
   pressConferenceDetail: (slug: string) =>
     `/press-conferences/${slug}` as const,
 
-  // ── 地域懇談会 ────────────────────────────────────
+  // ── 議員 ────────────────────────────────────────────
+  members: () => "/members" as const,
+  memberDetail: (slug: string) => `/members/${slug}` as const,
+
+  // ── 地域懇談会（安芸高田市版独自） ──────────────────
   communityConsultationDetail: (year: string) =>
     `/community-consultations/${year}` as const,
   communityConsultationLatest: () => "/community-consultations/latest" as const,
 
-  // ── 検索 ──────────────────────────────────────────
-  search: () => "/search" as const,
+  // ── 検索 ────────────────────────────────────────────
+  search: (query?: string) =>
+    query
+      ? (`/search?q=${encodeURIComponent(query)}` as const)
+      : ("/search" as const),
 
   // ── その他 ────────────────────────────────────────
   faq: () => "/faq" as const,

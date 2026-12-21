@@ -1,24 +1,27 @@
+import "server-only";
 import {
-  Baby,
-  Shield,
-  Heart,
-  Leaf,
-  Circle,
   ArrowRight,
-  Stethoscope,
+  Baby,
   Building2,
-  Trophy,
+  Circle,
   Globe,
+  Heart,
   Landmark,
+  Leaf,
+  Shield,
+  Stethoscope,
+  Trophy,
   Wifi,
 } from "lucide-react";
 import Link from "next/link";
+import { routes } from "@/lib/routes";
 import type { GeneralQuestion } from "../../shared/types";
-import { buildTopicGroups } from "../../shared/utils/build-topic-groups";
 import type {
   TopicEntry,
   TopicGroup,
 } from "../../shared/utils/build-topic-groups";
+import { buildTopicGroups } from "../../shared/utils/build-topic-groups";
+import { GeneralQuestionList } from "./general-question-list";
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Baby,
@@ -115,7 +118,9 @@ function TopicCard({
   style: typeof DEFAULT_STYLE;
 }) {
   return (
-    <div className={`rounded-xl border ${style.card} overflow-hidden`}>
+    <div
+      className={`flex h-full flex-col justify-between rounded-xl border ${style.card} overflow-hidden`}
+    >
       <div className="px-4 pt-4 pb-3">
         <div className="flex items-start gap-2 mb-2">
           <h3 className={`text-base font-bold ${style.text} flex-1`}>
@@ -140,7 +145,7 @@ function TopicCard({
           {entry.questioner.name}議員の質問より
         </p>
         <Link
-          href={`/questions/${entry.questioner.id}`}
+          href={routes.questionDetail(entry.questioner.id)}
           className={`inline-flex items-center gap-1 text-xs font-medium ${style.text} hover:underline shrink-0`}
         >
           質疑の詳細
@@ -165,7 +170,7 @@ function CategorySection({ group }: { group: TopicGroup }) {
         </div>
         <h2 className={`font-bold ${style.text}`}>{group.categoryLabel}</h2>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 pc:grid-cols-3">
         {group.entries.map((entry, i) => (
           <TopicCard key={`${entry.title}-${i}`} entry={entry} style={style} />
         ))}
@@ -182,19 +187,60 @@ export function SessionTopicsView({ questions }: SessionTopicsViewProps) {
   if (questions.length === 0) {
     return (
       <div className="text-center py-16 text-mirai-text-secondary">
-        <p>現在、一般質問のデータを準備中です。</p>
+        <p>現在、代表質問・一般質問のデータを準備中です。</p>
         <p className="text-sm mt-2">しばらくお待ちください。</p>
       </div>
     );
   }
 
   const groups = buildTopicGroups(questions);
+  const questionsWithoutTopics = questions.filter((q) => q.topics.length === 0);
+
+  if (groups.length === 0) {
+    return <GeneralQuestionList questions={questions} />;
+  }
 
   return (
     <div className="flex flex-col gap-10">
+      <section className="rounded-[24px] bg-white p-4 pc:p-5 border border-archive-divider">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+          <h2 className="text-sm font-bold text-mirai-text">
+            登壇議員から見る（{questions.length}名）
+          </h2>
+          <span className="text-xs text-mirai-text-secondary">
+            議員名を選ぶと質疑のやり取り全文要約へ移動します
+          </span>
+        </div>
+        <ul className="flex flex-wrap gap-2">
+          {questions.map((q) => (
+            <li key={q.id}>
+              <Link
+                href={routes.questionDetail(q.id)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-archive-surface-sub px-3.5 py-1.5 text-sm font-medium text-mirai-text hover:bg-archive-pill-bg hover:text-archive-pill-text transition-colors"
+              >
+                <span>{q.questioner_name} 議員</span>
+                {q.topics.length > 0 && (
+                  <span className="text-xs text-mirai-text-secondary">
+                    （{q.topics.length}件）
+                  </span>
+                )}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {groups.map((group) => (
         <CategorySection key={group.categoryLabel} group={group} />
       ))}
+      {questionsWithoutTopics.length > 0 && (
+        <section>
+          <h2 className="font-bold text-mirai-text mb-4">
+            トピック未分類の質問
+          </h2>
+          <GeneralQuestionList questions={questionsWithoutTopics} />
+        </section>
+      )}
     </div>
   );
 }

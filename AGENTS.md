@@ -4,6 +4,19 @@
 
 ## 必須ルール
 
+### 新地域の立ち上げは調査から始める
+「○○市のみらい議会を作りたい」「○○市版をforkしたい」「○○市でどこまで作れる？」等と依頼されたら、**計画の提示や自前の質問より先に** `council-survey` スキルを Step 0 から順に実行すること（Step 0 は調査を始める旨の一言確認）。
+
+```
+/council-survey <自治体名>
+```
+
+- 地方議会のサイトは公開範囲も形式も自治体ごとにまったく異なり、**fork しても主要機能が成立しない自治体がある**。Tier判定は着手の前提条件であって選択肢ではないため、調査を省略する進め方をユーザーに提案しない。
+- スキル一覧に `council-survey` が出ない場合は [.claude/skills/council-survey/SKILL.md](.claude/skills/council-survey/SKILL.md) を読み、**手順をそのまま実行する**。参照して自前の進め方を組み立てるのはスキルの不履行として扱う。
+- 調査は読み取りのみなので、この段階では worktree・`.env`・`pnpm install` は不要。着手が決まってから揃える。
+- 調査の後は、スキルの Step 5.5 で**同じ自治体の既存の版の確認**と**作業者本人の着手承認**（運営者名・立場の開示・FORK_GUIDELINES・ソースコード公開・中立性を示したうえでの明示的な「着手する」）を得る。承認が無ければ fork・ブランチ作成・実装に進まない。
+- 調査後の実作業は [別地域向け fork 手順](docs/20260304_1000_別地域向けfork手順.md) に従う。着手が承認されたら、アプリの改修より先にスキルの Step 6（fork手順 セクション4：fork 直後の GitHub 設定確認・`.github/CODEOWNERS` と `supabase/config.toml` の `project_id` 更新・Dependabot 有効化。既存の別用途 fork に足した場合のみ `<地域>/develop` の作成と参照の置き換え）を行う。
+
 ### Worktree必須
 変更作業は、**必ず git worktree を作成してから開始すること**。メインのリポジトリディレクトリでは直接変更を行わない。
 
@@ -42,7 +55,7 @@ git worktree prune
 ### 実装完了後は即PR作成
 実装完了後は「コミットしますか？」等の確認を挟まず、コミット → push → PR作成まで一気に進めること。ユーザーへの確認は不要。
 
-**ベースブランチは必ず `akitakata/develop`**。`develop` や `main` へのPRは出さないこと。
+**ベースブランチは必ず `akitakata/develop`**。`develop` や `main` へのPRは出さないこと。本家やテンプレート配布元（local-mirai-gikai）への PR も出さないこと。
 ```bash
 gh pr create --base akitakata/develop ...
 ```
@@ -53,6 +66,16 @@ gh pr create --base akitakata/develop ...
 
 ### 並列PR作成
 複数の独立したPRを作成する場合は `/parallel-pr` スキルを使用すること。
+
+### Dependabot の PR の対応
+「Dependabot の PR を対応して」「脆弱性の PR が来てる」「依存関係を更新して」等と依頼されたら、`dependabot-triage` スキル（[.claude/skills/dependabot-triage/SKILL.md](.claude/skills/dependabot-triage/SKILL.md)）を Step 1 から順に実行すること。スキル一覧に出ない場合は SKILL.md を読んでそのまま実行する。
+- マージ・close は、PR ごとの扱いを一覧で提示して承認を得てから行う。「実装完了後は即PR作成」のルールは、Dependabot の PR のマージには適用しない。
+- Dependabot のブランチには push しない（上げ直しは別ブランチで行う）。
+- 人向けの手順書は [依存関係の脆弱性対応手順](docs/20261122_1000_依存関係の脆弱性対応手順.md)。
+
+### 注目議案の選定
+「注目議案を選んで」「注目議案を自動設定して」「`is_featured` を判定して」等と依頼されたら、`auto-feature-bills` スキル（[.claude/skills/auto-feature-bills/SKILL.md](.claude/skills/auto-feature-bills/SKILL.md)）を Step 1 から順に実行すること。スキル一覧に出ない場合は SKILL.md を読んでそのまま実行する。
+- DB 更新は必ず対象環境（ローカル / 本番）と判定結果の一覧を提示し、ユーザーの承認を得てから行う。
 
 ### Linearタスクのステータス管理
 Linear issue ID（例: `MIR-123`）を含むタスクを依頼された場合、以下のタイミングで `/linear` スキルを実行すること：
@@ -168,7 +191,7 @@ Repository レイヤーの詳細は [docs/repository-layer.md](docs/repository-l
      ```
 
 ## Supabase & Environment Notes
-- ローカル開発前に `npx supabase start` を実行し、`.env.example` を `.env` にコピーして値を整えます。
+- ローカル開発前に `supabase/config.toml` の `project_id` が他地域版と重複しない名称（`mirai-gikai-<地域>`）になっていることを確認したうえで `npx supabase start` を実行し、`.env.example` を `.env` にコピーして値を整えます。
 - スキーマ変更時は `supabase/migrations` のマイグレーションと `packages/supabase/types/supabase.types.ts` の再生成ファイルをセットでコミットします。
 - `pnpm seed` は `admin@example.com / admin123456` を含む検証データを投入するため、開発用途に限定してください。
 - **RLSとアクセスパターン**: マイグレーションでは必ず `alter table <テーブル名> enable row level security;` を記述してRLSを有効化すること。ただし **ポリシーは定義しない**（デフォルト全拒否）。データアクセスはすべて `createAdminClient()`（Service Role Key）経由で行い、認可ロジックはアプリケーション層（Server Actions / Loaders）で実装する。

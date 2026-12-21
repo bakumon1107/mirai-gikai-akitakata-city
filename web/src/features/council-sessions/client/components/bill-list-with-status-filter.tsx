@@ -1,16 +1,23 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { siteConfig } from "@/config/site.config";
+import { CompactBillCard } from "@/features/bills/client/components/bill-list/compact-bill-card";
 import type {
   BillTag,
   BillWithContent,
   ComingSoonBill,
 } from "@/features/bills/shared/types";
-import { CompactBillCard } from "@/features/bills/client/components/bill-list/compact-bill-card";
+import { routes } from "@/lib/routes";
+import {
+  groupBillsByPrimaryTag,
+  partitionFeaturedBills,
+} from "../../shared/utils/group-bills-by-tag";
 
 type StatusFilterType = "all" | "approved" | "rejected" | "other";
 
@@ -106,6 +113,28 @@ export function BillListWithStatusFilter({
     return filterByTag(byStatus, activeTagId);
   }, [bills, activeStatusFilter, activeTagId]);
 
+  const showFeaturedSection =
+    siteConfig.features.featuredBills &&
+    activeStatusFilter === "all" &&
+    activeTagId === null;
+
+  const { featuredBills, mainBills } = useMemo(() => {
+    if (!showFeaturedSection) {
+      return {
+        featuredBills: [] as BillWithContent[],
+        mainBills: filteredBills,
+      };
+    }
+    const { featured, regular } = partitionFeaturedBills(filteredBills);
+    return { featuredBills: featured, mainBills: regular };
+  }, [filteredBills, showFeaturedSection]);
+
+  // 安芸高田市版はカテゴリ別表示のみ（フラット一覧との切替は置かない）
+  const categorizedGroups = useMemo(
+    () => groupBillsByPrimaryTag(mainBills),
+    [mainBills]
+  );
+
   const filteredComingSoon = useMemo(() => {
     const byStatus = filterComingSoonByStatus(
       comingSoonBills,
@@ -124,27 +153,31 @@ export function BillListWithStatusFilter({
     { key: "other", label: "その他" },
   ];
 
+  const isArchiveLayout = siteConfig.homeLayout === "archive";
   const noResults =
     filteredBills.length === 0 && filteredComingSoon.length === 0;
 
   return (
     <div className="flex flex-col gap-4">
-      {/* ステータスフィルターボタン */}
-      <div className="flex flex-wrap gap-3">
-        {statusFilters.map((filter) => (
-          <Button
-            key={filter.key}
-            variant="ghost"
-            onClick={() => setActiveStatusFilter(filter.key)}
-            className={`h-[29px] px-4 py-1.5 rounded-full text-sm font-bold transition-colors ${
-              activeStatusFilter === filter.key
-                ? "bg-mirai-gradient text-black hover:bg-mirai-gradient"
-                : "bg-mirai-surface-grouped text-mirai-text-muted hover:bg-mirai-surface-muted"
-            }`}
-          >
-            {filter.label}
-          </Button>
-        ))}
+      {/* ステータスフィルター */}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap gap-3">
+          {statusFilters.map((filter) => (
+            <Button
+              key={filter.key}
+              variant="ghost"
+              aria-pressed={activeStatusFilter === filter.key}
+              onClick={() => setActiveStatusFilter(filter.key)}
+              className={`h-[29px] px-4 py-1.5 rounded-full text-sm font-bold transition-colors ${
+                activeStatusFilter === filter.key
+                  ? "bg-mirai-gradient text-black hover:bg-mirai-gradient"
+                  : "bg-mirai-surface-grouped text-mirai-text-muted hover:bg-mirai-surface-muted"
+              }`}
+            >
+              {filter.label}
+            </Button>
+          ))}
+        </div>
       </div>
 
       {/* タグフィルターボタン */}
@@ -152,6 +185,7 @@ export function BillListWithStatusFilter({
         <div className="flex flex-wrap gap-2">
           <Button
             variant="ghost"
+            aria-pressed={activeTagId === null}
             onClick={() => setActiveTagId(null)}
             className={`h-[29px] px-4 py-1.5 rounded-full text-xs font-bold transition-colors ${
               activeTagId === null
@@ -165,6 +199,7 @@ export function BillListWithStatusFilter({
             <Button
               key={tag.id}
               variant="ghost"
+              aria-pressed={activeTagId === tag.id}
               onClick={() => setActiveTagId(tag.id)}
               className={`h-[29px] px-4 py-1.5 rounded-full text-xs font-bold transition-colors ${
                 activeTagId === tag.id
@@ -185,12 +220,74 @@ export function BillListWithStatusFilter({
         </p>
       ) : (
         <>
-          {filteredBills.length > 0 && (
-            <div className="flex flex-col gap-3">
-              {filteredBills.map((bill) => (
-                <Link key={bill.id} href={`/bills/${bill.id}`}>
-                  <CompactBillCard bill={bill} />
-                </Link>
+          {featuredBills.length > 0 && (
+            <section
+              aria-labelledby="featured-bills-heading"
+              className="rounded-2xl border border-primary/30 bg-gradient-to-br from-mirai-gradient-start/60 to-mirai-gradient-end/60 p-4 sm:p-5 flex flex-col gap-3"
+            >
+              <h3
+                id="featured-bills-heading"
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-primary-accent"
+              >
+                <Sparkles className="size-4 shrink-0" aria-hidden />
+                注目の議案（{featuredBills.length}件）
+              </h3>
+              <div
+                className={
+                  isArchiveLayout
+                    ? "grid gap-3 pc:grid-cols-2"
+                    : "flex flex-col gap-3"
+                }
+              >
+                {featuredBills.map((bill) => (
+                  <Link
+                    key={bill.id}
+                    href={routes.billDetail(bill.id)}
+                    className={isArchiveLayout ? "block" : undefined}
+                  >
+                    <CompactBillCard
+                      bill={bill}
+                      className={isArchiveLayout ? "h-full" : undefined}
+                    />
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {mainBills.length > 0 && (
+            <div className="flex flex-col gap-6">
+              {categorizedGroups.map((group) => (
+                <section key={group.label} className="flex flex-col gap-3">
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-base font-bold text-mirai-text">
+                      {group.label}
+                    </h3>
+                    <span className="rounded-full bg-mirai-surface-grouped px-2.5 py-0.5 text-xs font-bold text-mirai-text-secondary">
+                      {group.bills.length}件
+                    </span>
+                  </div>
+                  <div
+                    className={
+                      isArchiveLayout
+                        ? "grid gap-3 pc:grid-cols-2"
+                        : "flex flex-col gap-3"
+                    }
+                  >
+                    {group.bills.map((bill) => (
+                      <Link
+                        key={bill.id}
+                        href={routes.billDetail(bill.id)}
+                        className={isArchiveLayout ? "block" : undefined}
+                      >
+                        <CompactBillCard
+                          bill={bill}
+                          className={isArchiveLayout ? "h-full" : undefined}
+                        />
+                      </Link>
+                    ))}
+                  </div>
+                </section>
               ))}
             </div>
           )}
@@ -206,9 +303,22 @@ export function BillListWithStatusFilter({
                   順次掲載されていきます
                 </p>
               </div>
-              <div className="flex flex-col gap-3">
+              <div
+                className={
+                  isArchiveLayout
+                    ? "grid gap-3 pc:grid-cols-2"
+                    : "flex flex-col gap-3"
+                }
+              >
                 {filteredComingSoon.map((bill) => (
-                  <Card key={bill.id} className="border border-black">
+                  <Card
+                    key={bill.id}
+                    className={
+                      isArchiveLayout
+                        ? "border border-black h-full"
+                        : "border border-black"
+                    }
+                  >
                     <CardContent className="flex items-center justify-between py-4 px-5">
                       <div className="flex flex-col gap-1 min-w-0">
                         <h4 className="font-bold text-base text-black leading-tight">

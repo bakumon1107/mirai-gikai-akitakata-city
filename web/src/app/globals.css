@@ -18,6 +18,8 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-noto-sans-jp);
   --font-lexend: var(--font-lexend-giga);
+  /* 見出し用の丸ゴシック（h1/h2/h3・数字チップ・定例会カードの「◯月」・テーマ漢字用） */
+  --font-rounded: var(--font-zen-maru-gothic);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -104,9 +106,32 @@
   --color-mirai-progress-track: #d9d9d9;
   --color-mirai-progress-fill: #a9e89d;
 
-  /* Gradient endpoints */
+  /*
+   * Gradient endpoints（安芸高田市版：紫系）
+   * ★ 本家（team-mirai）と同じグラデーションは使用しないこと。
+   * @see FORK_GUIDELINES.md 4. カラーテーマの変更
+   */
   --color-mirai-gradient-start: #dbd3f9;
   --color-mirai-gradient-end: #ede9fd;
+
+  /*
+   * --- 議事録ベース UI（homeLayout: "archive"）用カラー・トークン（archive-*） ---
+   * 安芸高田市版の紫系 --primary: #a495d6 に調和させた配色。
+   * WCAG AA（4.5:1 以上）を満たすこと。
+   */
+  --color-archive-accent: #5e4fa8; /* リンク・強調文字・バー塗り（白比 6.7:1） */
+  --color-archive-accent-hover: #4a3d8c; /* hover（白比 9.0:1） */
+  --color-archive-accent-deep: #382d6e; /* 淡色面上の濃い文字（hero比 10.6:1） */
+  --color-archive-pill-bg: #e6e0f8; /* ナビ現在地・状態ピル背景 */
+  --color-archive-pill-text: #2e2559; /* pill-bg 上の文字（10.7:1） */
+  --color-archive-hero: #f3f0fc; /* ヒーロー面 */
+  --color-archive-surface-tint: #f7f5fd; /* サブ面・ホバー・「いまここ」 */
+  --color-archive-surface-sub: #f6f4ee; /* 定例会カード等（ベージュ寄り） */
+  --color-archive-beige-text: #4a4336; /* mirai-surface-warm 上の文字 */
+  --color-archive-coral-bg: #fde2d6; /* テーマタイル差し色（アイコン面） */
+  --color-archive-coral-text: #7a2f14; /* テーマタイル差し色（アイコン文字） */
+  --color-archive-coral-tint: #fff4f0; /* テーマタイル差し色（タイル面） */
+  --color-archive-divider: #eae6dd; /* カード内区切り線 */
 }
 
 :root {
@@ -117,6 +142,12 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
+  /*
+   * ★ primary カラーは本家（team-mirai）と同じ値を使用しないこと。
+   * 変更時は web/src/config/brand.ts・layout.tsx の themeColor・
+   * web/public/manifest.json の theme_color も合わせて更新すること。
+   * @see FORK_GUIDELINES.md 4. カラーテーマの変更
+   */
   --primary: #a495d6;
   --primary-accent: #7a6cc0;
   --primary-foreground: oklch(0.985 0 0);
@@ -266,6 +297,12 @@
 
   .font-lexend {
     font-family: var(--font-lexend-giga), system-ui, sans-serif;
+  }
+
+  .font-rounded {
+    font-family:
+      var(--font-zen-maru-gothic), var(--font-noto-sans-jp),
+      "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", system-ui, sans-serif;
   }
 }
 

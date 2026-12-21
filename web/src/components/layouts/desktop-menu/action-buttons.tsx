@@ -3,22 +3,23 @@ import { siteConfig } from "@/config/site.config";
 
 /**
  * デスクトップメニュー: アクションボタン（サイドバー内）
+ *
+ * 党への寄附リンクは公式運営時（showTeamMiraiSection=true）のみ表示する。
+ * 非公式運営のサイトから党の寄附ページへ誘導しないこと。
  */
 export function DesktopMenuActionButtons() {
-  const showAboutNote = Boolean(siteConfig.externalLinks.aboutNote);
-  // 寄附は政党運営時のみ表示（非公式運営では党への導線を出さない）
-  const showDonation = siteConfig.features.showTeamMiraiSection;
+  const { aboutNote, donation } = siteConfig.externalLinks;
+  const showDonation = siteConfig.features.showTeamMiraiSection && donation;
 
-  // 表示するボタンが無い場合は、余白だけが残らないよう要素ごと描画しない
-  if (!showAboutNote && !showDonation) {
+  if (!aboutNote && !showDonation) {
     return null;
   }
 
   return (
     <div className="flex flex-col gap-3">
-      {showAboutNote && (
+      {aboutNote && (
         <LinkButton
-          href={siteConfig.externalLinks.aboutNote}
+          href={aboutNote}
           icon={{
             src: "/icons/note-icon.png",
             alt: "note",
@@ -32,7 +33,7 @@ export function DesktopMenuActionButtons() {
 
       {showDonation && (
         <LinkButton
-          href={siteConfig.externalLinks.donation}
+          href={donation}
           icon={{
             src: "/icons/heart-icon.svg",
             alt: "寄附",

@@ -30,8 +30,11 @@ export type MobileNavIcon =
 
 export type MobileNavItem = NavItem & { icon: MobileNavIcon };
 
-/** 一般質問の実体ページ（/questions はここへリダイレクトされる） */
+/** 会期ごとの一般質問一覧（/questions/latest は最新会期のここへリダイレクトされる） */
 const SESSION_QUESTIONS_RE = /^\/sessions\/[^/]+\/questions(\/|$)/;
+
+/** 一般質問タブを現在地とするページ（会期別一覧・定例会ごとの一覧・質問詳細） */
+const QUESTIONS_ACTIVE_RE = /^(\/questions|\/sessions\/[^/]+\/questions)(\/|$)/;
 
 /** 議案一覧の実体ページ（/bills はここへリダイレクトされる） */
 const SESSION_BILLS_RE = /^\/sessions\/[^/]+\/bills(\/|$)/;
@@ -50,9 +53,9 @@ export function buildPcNavItems(
 
   if (features.generalQuestions) {
     items.push({
-      href: routes.questions(),
+      href: routes.questionsLatest(),
       label: "一般質問",
-      alsoActiveOn: SESSION_QUESTIONS_RE,
+      alsoActiveOn: QUESTIONS_ACTIVE_RE,
     });
   }
 

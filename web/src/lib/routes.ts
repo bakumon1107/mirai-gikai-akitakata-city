@@ -45,6 +45,8 @@ export const routes = {
 
   // ── 一般質問・代表質問 ──────────────────────────────
   questions: () => "/questions" as const,
+  /** 質問が公開されている最新会期の一般質問一覧へリダイレクトする */
+  questionsLatest: () => "/questions/latest" as const,
   questionDetail: (id: string) => `/questions/${id}` as const,
 
   // ── 委員会議事録 ────────────────────────────────────

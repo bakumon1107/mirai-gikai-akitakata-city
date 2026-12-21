@@ -163,6 +163,10 @@ describe("isNavItemActive", () => {
     const questions = items.find((i) => i.label === "一般質問");
     const bills = items.find((i) => i.label === "議案");
     expect(bills?.href).toBe("/bills");
+    expect(questions?.href).toBe("/questions/latest");
+    for (const path of ["/questions", "/questions/q-1"]) {
+      expect(questions && isNavItemActive(questions, path)).toBe(true);
+    }
     expect(
       questions && isNavItemActive(questions, "/sessions/r8-09/questions")
     ).toBe(true);

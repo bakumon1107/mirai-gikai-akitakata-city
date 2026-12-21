@@ -245,37 +245,6 @@ export function BillListWithStatusFilter({
         </div>
       )}
 
-      {/* タグフィルターボタン */}
-      {uniqueTags.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="ghost"
-            onClick={() => setActiveTagId(null)}
-            className={`h-[29px] px-4 py-1.5 rounded-full text-xs font-bold transition-colors ${
-              activeTagId === null
-                ? "bg-mirai-gradient text-black hover:bg-mirai-gradient"
-                : "bg-mirai-surface-grouped text-mirai-text-muted hover:bg-mirai-surface-muted"
-            }`}
-          >
-            すべてのタグ
-          </Button>
-          {uniqueTags.map((tag) => (
-            <Button
-              key={tag.id}
-              variant="ghost"
-              onClick={() => setActiveTagId(tag.id)}
-              className={`h-[29px] px-4 py-1.5 rounded-full text-xs font-bold transition-colors ${
-                activeTagId === tag.id
-                  ? "bg-mirai-gradient text-black hover:bg-mirai-gradient"
-                  : "bg-mirai-surface-grouped text-mirai-text-muted hover:bg-mirai-surface-muted"
-              }`}
-            >
-              {tag.label}
-            </Button>
-          ))}
-        </div>
-      )}
-
       {/* 議案リスト */}
       {noResults ? (
         <p className="text-center py-12 text-muted-foreground">

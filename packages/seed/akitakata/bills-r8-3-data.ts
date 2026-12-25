@@ -129,6 +129,32 @@ export const BILLS: BillMeta[] = [
     setsuUrl: `${MEDIA_BASE}/9a/cc/9accb9c1-ad87-493f-9ba5-075d7948adfb/gian-dai-57gou-_setsumeishiryou-aki-takadashi-kigyou-ritchi-shourei-jourei-no-zenbu-wo-kaisei-suru-jourei.pdf`,
     publishedAt: "2026-09-11", // 追加議案
   },
+  {
+    billNumber: "58",
+    name: "令和8年度安芸高田市一般会計補正予算（第4号）",
+    committeeId: COM_YOSAN,
+    pdfKey: "gian58",
+    pdfUrl: `${MEDIA_BASE}/0a/70/0a70c883-aa71-420d-ba6a-ee9c9f1615cb/gian-dai-58gou-_rei-wa-8nendo-aki-takadashi-ippankaikei-hoseiyosan-dai-4gou.pdf`,
+    publishedAt: "2026-09-29", // 追加議案（最終日に提出・即日可決）
+  },
+
+  // ── 発議（最終日に提出・即日可決） ────────────────────
+  {
+    billNumber: "h6",
+    name: "安芸高田市議会議員定数条例の一部を改正する条例",
+    committeeId: COM_SOUMU,
+    pdfKey: "gianh6",
+    pdfUrl: `${MEDIA_BASE}/60/e6/60e6d7a9-8635-4025-b471-7f172dd20dfb/hatsugi-dai-6gou-_aki-takadashi-gikai-giinteisuu-jourei-no-ichibu-wo-kaisei-suru-jourei.pdf`,
+    publishedAt: "2026-09-29",
+  },
+  {
+    billNumber: "h7",
+    name: "ゆたかな学びの実現・教職員定数改善と義務教育費国庫負担制度負担率の引上げをはかるための2027年度政府予算の拡充を求める意見書について",
+    committeeId: COM_SOUMU,
+    pdfKey: "gianh7",
+    pdfUrl: `${MEDIA_BASE}/42/e2/42e220de-9560-4fda-bdff-957d2d4f9fd0/hatsugi-dai-7gou-_yutakana-manabi-no-jitsugen-kyoushokuin-teisuu-kaizen-to-gimukyouiku-hi-kokko-futan-seido-futanritsu-no-hiki.pdf`,
+    publishedAt: "2026-09-29",
+  },
 
   // ── 認定（令和7年度決算） ────────────────────────────
   // 決算審査は日程表どおり予算決算常任委員会が所管する

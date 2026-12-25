@@ -172,6 +172,14 @@ export const BILLS: BillMeta[] = [
     pdfKey: "gian73",
     pdfUrl: `${MEDIA_BASE}/77/79/7779957b-06e4-4838-b6ca-57d291306972/gian-dai-73gou-_rei-wa-8nendo-aki-takadashi-gesuidou-hoseiyosan-kaki-dai-2gou.pdf`,
   },
+  {
+    billNumber: "74",
+    name: "令和8年度安芸高田市一般会計補正予算（第6号）",
+    committeeId: COM_YOSAN,
+    pdfKey: "gian74",
+    pdfUrl: `${MEDIA_BASE}/00/e2/00e28bc0-f6bf-4f2a-9764-d8e4d9a7491e/gian-dai-74gou-_rei-wa-8nendo-aki-takadashi-ippankaikei-hoseiyosan-dai-6gou.pdf`,
+    publishedAt: "2026-12-22", // 追加議案（最終日に提出・即日可決）
+  },
 
   // ── 発議 ──────────────────────────────────────────
   {
@@ -180,5 +188,13 @@ export const BILLS: BillMeta[] = [
     committeeId: COM_SOUMU,
     pdfKey: "gianh9",
     pdfUrl: `${MEDIA_BASE}/3e/f9/3ef9e0d7-ba10-44ee-ba92-588650f4990c/hatsugi-dai-9gou-_aki-takadashi-gikai-no-giin-no-houshuu-oyobi-hiyou-benshou-nado-ni-kansu-ru-jourei-no-ichibu-wo-kaisei-suru-jourei.pdf`,
+  },
+  {
+    billNumber: "h10",
+    name: "安芸高田市議会の個人情報の保護に関する条例の一部を改正する条例",
+    committeeId: COM_SOUMU,
+    pdfKey: "gianh10",
+    pdfUrl: `${MEDIA_BASE}/eb/07/eb074744-4f38-44cb-ba28-0031eb51a151/hatsugi-dai-10gou-aki-takadashi-gikai-no-kojinjouhou-no-hogo-ni-kansu-ru-jourei-no-ichibu-wo-kaisei-suru-jourei-_.pdf`,
+    publishedAt: "2026-12-22", // 追加議案（最終日に提出・即日可決）
   },
 ];

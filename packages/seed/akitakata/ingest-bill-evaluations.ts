@@ -8,7 +8,10 @@
  *   source .env.production && \
  *   NEXT_PUBLIC_SUPABASE_URL=$SUPABASE_URL \
  *   SUPABASE_SERVICE_ROLE_KEY=$SUPABASE_SERVICE_ROLE_KEY \
- *   pnpm --filter @mirai-gikai/seed exec tsx akitakata/ingest-bill-evaluations.ts <session-slug> [--dry-run]
+ *   pnpm --filter @mirai-gikai/seed exec tsx akitakata/ingest-bill-evaluations.ts <session-slug> [議案番号...] [--dry-run]
+ *
+ * 議案番号を渡すとその議案だけ反映する（登録漏れを後から足したときに、
+ * 既存議案の注目フラグ・タグを再評価の揺れで書き換えないため）。
  */
 
 import * as fs from "node:fs";
@@ -46,11 +49,14 @@ function readEvaluations(sessionSlug: string): EvalResult[] | null {
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const isDryRun = args.includes("--dry-run");
-  const sessionSlug = args.find((a) => a !== "--dry-run");
+  // slug の後に議案番号を並べると、その議案だけ反映する。
+  // 登録漏れを後から足したとき、既存議案の注目フラグやタグを
+  // 再評価の揺れで書き換えないために使う
+  const [sessionSlug, ...onlyNumbers] = args.filter((a) => a !== "--dry-run");
 
   if (!sessionSlug) {
     console.error(
-      "使い方: tsx akitakata/ingest-bill-evaluations.ts <session-slug> [--dry-run]"
+      "使い方: tsx akitakata/ingest-bill-evaluations.ts <session-slug> [議案番号...] [--dry-run]"
     );
     process.exitCode = 1;
     return;
@@ -63,11 +69,15 @@ async function main(): Promise<void> {
     return;
   }
 
-  const results = readEvaluations(sessionSlug);
-  if (!results) {
+  const allResults = readEvaluations(sessionSlug);
+  if (!allResults) {
     process.exitCode = 1;
     return;
   }
+  const results =
+    onlyNumbers.length > 0
+      ? allResults.filter((r) => onlyNumbers.includes(r.bill_number))
+      : allResults;
 
   const { data: allTags } = await supabase.from("tags").select("id, label");
   const tagByLabel = new Map((allTags ?? []).map((t) => [t.label, t.id]));
@@ -90,9 +100,13 @@ async function main(): Promise<void> {
     }
   }
   const evaluated = new Set(results.map((r) => r.bill_number));
-  for (const b of target.bills) {
-    if (!evaluated.has(b.billNumber)) {
-      problems.push(`議案 ${b.billNumber} の評価結果がありません`);
+  const required =
+    onlyNumbers.length > 0
+      ? onlyNumbers
+      : target.bills.map((b) => b.billNumber);
+  for (const billNumber of required) {
+    if (!evaluated.has(billNumber)) {
+      problems.push(`議案 ${billNumber} の評価結果がありません`);
     }
   }
   if (problems.length > 0) {

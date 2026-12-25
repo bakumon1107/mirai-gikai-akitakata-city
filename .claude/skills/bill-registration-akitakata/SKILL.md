@@ -289,6 +289,25 @@ pnpm --filter @mirai-gikai/seed exec tsx akitakata/ingest-bill-evaluations.ts <s
 - `tsx` はグローバルに入っていないので `pnpm --filter @mirai-gikai/seed exec` 経由で実行
 - パスは seed パッケージルートからの相対パス（`packages/seed/akitakata/...` ではなく `akitakata/...`）
 
+### 6. 閉会後：議決結果の反映
+
+閉会後、「令和N年 議案及び議決結果」ページ（例: `/ja/parliament/giketu/e507/`）に
+定例会ごとの「議決結果.pdf」（議決一覧）が載る。各定例会のページの表には結果が載らないので、
+年のページのPDFリンクを使う。セッション非依存のスクリプトで status / status_note を更新する。
+
+```bash
+source .env.production && \
+NEXT_PUBLIC_SUPABASE_URL=$SUPABASE_URL \
+SUPABASE_SERVICE_ROLE_KEY=$SUPABASE_SERVICE_ROLE_KEY \
+pnpm --filter @mirai-gikai/seed exec tsx akitakata/apply-voting-results.ts <slug> <PDFのURL> --dry-run
+# 差分を確認してから --dry-run を外して反映
+```
+
+- **最終日に追加議案・意見書（発議）が出ることが多い**。スクリプトが
+  「PDFにあるがDBに未登録の議案」を出したら、`bills-<session>-data.ts` に追記して
+  手順5（ダウンロード→生成→レビュー→ingest→タグ評価）を回し、もう一度このスクリプトを実行する。
+- 審議結果の文言を判別できない行（「継続審査」等）は更新せず異常終了する。PDFを見て手で判断すること。
+
 ## PDF変換ツール
 
 PDFテキスト抽出には `pdftotext` を使用（`poppler-utils` パッケージ）。
